@@ -38,7 +38,8 @@ def senaryo_atalet_vs_say(adim_sayisi: int = 30):
 
     print(f"\n{adim_sayisi} Adım Sonrası Durum:")
     print("-" * 70)
-    print(f"{'Metrik':<25} | {'Tembel Asker':<20} | {'Sa\'y Ehli Asker':<20}")
+    say_basligi = "Sa'y Ehli Asker"
+    print(f"{'Metrik':<25} | {'Tembel Asker':<20} | {say_basligi:<20}")
     print("-" * 70)
     print(f"{'Canlılık (Hayat)':<25} | {tembel.durum.canlilik:<20.1f} | {caliskan.durum.canlilik:<20.1f}")
     print(f"{'Atalet Azabı (Entropi)':<25} | {tembel.durum.atalet_azabi:<20.1f} | {caliskan.durum.atalet_azabi:<20.1f}")
