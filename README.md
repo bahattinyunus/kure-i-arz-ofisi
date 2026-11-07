@@ -4,8 +4,8 @@
 
 > *"İnsanın atalet (eylemsizlik) azabından kurtarılıp, sa'y (çalışma) eğlencesiyle kâinat sistemine entegre edilmesinin sibernetik, ontolojik ve bilişsel modellemesi."*
 
-[![Python Tests](https://img.shields.io/badge/pytest-16%20passed-emerald.svg)](#-testler-ve-kalite-kontrol)
-[![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](pyproject.toml)
+[![Tests](https://github.com/bahattinyunus/kure-i-arz-ofisi/actions/workflows/tests.yml/badge.svg)](https://github.com/bahattinyunus/kure-i-arz-ofisi/actions/workflows/tests.yml)
+[![Python Version](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 [![Interface](https://img.shields.io/badge/UI-Interactive%20Web%20Dashboard-indigo.svg)](web/index.html)
 [![Ontology](https://img.shields.io/badge/Ontology-Mesnevi--i%20Nuriye%20s.224-orange.svg)](#-temel-teorem-core-theorem)
@@ -319,11 +319,21 @@ git clone https://github.com/bahattinyunus/kure-i-arz-ofisi.git
 cd kure-i-arz-ofisi
 ```
 
+İsteğe bağlı olarak paketi kurup `kure-sim` komutunu kullanabilirsiniz:
+```bash
+pip install -e ".[dev]"
+kure-sim --version
+```
+
 ### 2. Standart Simülasyon Koşusu (`run`)
 İstediğiniz adım sayısı kadar temel simülasyonu çalıştırın:
 ```bash
 python -m kure_i_arz.cli run --steps 40
+
+# Tohumlu stokastik hava modeli (rüzgar, sıcaklık, nem dalgalanmaları; tekrarlanabilir)
+python -m kure_i_arz.cli run --steps 40 --seed 42
 ```
+`--seed` verilmezse simülasyon tamamen deterministiktir. Aynı tohum her zaman aynı sonucu üretir.
 
 ### 3. Felsefi Senaryoları Çalıştırma (`scenario`)
 ```bash
@@ -341,17 +351,30 @@ python -m kure_i_arz.cli scenario infak
 
 # 5. Karl Friston Active Inference Analizi
 python -m kure_i_arz.cli scenario active-inference
+
+# Adım sayısını değiştirme ve takma adlar (ör. friston, bereket, kesb)
+python -m kure_i_arz.cli scenario friston --steps 100
 ```
 
 ### 4. 5 Büyük Arketip Turnuvası (`benchmark`)
 5 arketipi (Zeyd, Amr, Salih, Karun, Şakir) kıyasıya yarıştırıp en yüksek varoluşsal denge skorunu belirleyin:
 ```bash
-python -m kure_i_arz.cli benchmark --steps 50
+python -m kure_i_arz.cli benchmark --steps 50 --seed 7
 ```
 
-### 5. Simülasyon Verisini JSON Olarak Dışa Aktarma (`export`)
+### 5. Simülasyon Verisini Dışa Aktarma (`export`)
 ```bash
+# Özet bilanço (JSON)
 python -m kure_i_arz.cli export --steps 100 --output simulasyon_raporu.json
+
+# Adım adım tam geçmişle birlikte JSON
+python -m kure_i_arz.cli export --steps 100 --history --output tam_gecmis.json
+
+# Her adım × her asker için bir satır içeren CSV (pandas/Excel analizi için)
+python -m kure_i_arz.cli export --steps 100 --format csv --output telemetri.csv
+
+# Standart çıktıya yazdırma
+python -m kure_i_arz.cli export --format csv --output -
 ```
 
 ### 6. Etkileşimli Görsel Web Dashboard Sunucusunu Başlatma (`web`)
@@ -424,7 +447,12 @@ kure-i-arz-ofisi/
 ├── tests/                            # Otomatik Kalite Güvence ve Test Paketi
 │   ├── test_ontology.py              # Ontoloji birim testleri (Hükümet, Esbab, Ofis, Asker)
 │   ├── test_simulation.py            # Motor, metrikler ve Active Inference testleri
-│   └── test_scenarios.py             # 5 felsefi senaryonun entegrasyon testleri
+│   ├── test_scenarios.py             # 5 felsefi senaryonun entegrasyon testleri
+│   ├── test_invariants.py            # Uzun koşu sınır/korunum invariantları (5 arketip)
+│   ├── test_engine_export.py         # Tohum determinizmi, JSON/CSV dışa aktarım, doğrulama
+│   └── test_cli.py                   # CLI komutları, takma adlar ve argüman doğrulama
+├── .github/workflows/tests.yml       # CI: Linux + Windows, Python 3.9–3.13
+├── CHANGELOG.md                      # Sürüm notları
 ├── pyproject.toml                    # Modern Python paket yapılandırması
 ├── requirements.txt                  # Geliştirme gereksinimleri (pytest)
 ├── index.html                        # Kök dizinden web arayüzüne yönlendirici
@@ -436,32 +464,22 @@ kure-i-arz-ofisi/
 
 ## 🔬 Testler ve Kalite Kontrol
 
-Proje, yüksek kod kalitesi ve felsefi tutarlılık için **16 birim ve entegrasyon testi** ile korunmaktadır:
+Proje, yüksek kod kalitesi ve felsefi tutarlılık için **58 birim, entegrasyon ve invariant testi** ile korunmaktadır. Her push ve pull request'te GitHub Actions, testleri Linux ve Windows üzerinde Python 3.9–3.13 ile çalıştırır.
 
 ```bash
+pip install -e ".[dev]"
 python -m pytest -v
 ```
 
-### Test Kapsamı Raporu:
-```text
-tests/test_ontology.py::test_hukumet_enerji_ve_garanti PASSED            [  6%]
-tests/test_ontology.py::test_esbab_mevsim_gecisleri PASSED               [ 12%]
-tests/test_ontology.py::test_kure_ofisi_lojistik_hattı PASSED            [ 18%]
-tests/test_ontology.py::test_asker_arketipleri PASSED                    [ 25%]
-tests/test_ontology.py::test_infak_ve_istifci_arketipleri PASSED         [ 31%]
-tests/test_ontology.py::test_ofis_infak_ve_israf_mekanizmasi PASSED      [ 37%]
-tests/test_scenarios.py::test_senaryo_atalet_vs_say PASSED               [ 43%]
-tests/test_scenarios.py::test_senaryo_kargo_ve_kesb PASSED               [ 50%]
-tests/test_scenarios.py::test_senaryo_uc_yol_mukayesesi PASSED           [ 56%]
-tests/test_scenarios.py::test_senaryo_infak_ve_bereket PASSED            [ 62%]
-tests/test_scenarios.py::test_senaryo_aktif_inference PASSED             [ 68%]
-tests/test_simulation.py::test_motor_adim_ilerletme PASSED               [ 75%]
-tests/test_simulation.py::test_motor_calistir_ve_ozet PASSED             [ 81%]
-tests/test_simulation.py::test_ontolojik_metrikler PASSED                [ 87%]
-tests/test_simulation.py::test_aktif_inference_modeli PASSED             [ 93%]
-tests/test_simulation.py::test_yeni_sosyal_metrikler PASSED              [100%]
-============================== 16 passed in 0.27s ==============================
-```
+### Test Kapsamı:
+| Dosya | Kapsam |
+|---|---|
+| `tests/test_ontology.py` | Hükümet, Esbab, Ofis lojistik hattı, arketipler, infak ve israf mekanizması |
+| `tests/test_simulation.py` | Motor adımları, özet rapor, ontolojik ve sosyal metrikler, Active Inference |
+| `tests/test_scenarios.py` | 5 felsefi senaryonun uçtan uca çalışması |
+| `tests/test_invariants.py` | 400 adımlık koşularda tüm durumların [0, 100] aralığında kalması, stokların negatif olmaması, serbest enerjinin sınırlı kalması, Kesb/Halk monotonluğu |
+| `tests/test_engine_export.py` | Tohum ile tekrarlanabilirlik, JSON geçmişi, CSV şeması, geçersiz parametre doğrulaması |
+| `tests/test_cli.py` | `run`, `scenario` (tüm takma adlar), `benchmark`, `export`, `--version` ve hatalı argümanlar |
 
 ---
 
