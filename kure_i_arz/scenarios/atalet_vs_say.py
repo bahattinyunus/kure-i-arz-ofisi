@@ -34,7 +34,7 @@ def senaryo_atalet_vs_say(adim_sayisi: int = 30):
     print("=" * 70)
 
     for i in range(adim_sayisi):
-        kayit = motor.tek_adim_ilerlet()
+        motor.tek_adim_ilerlet()
 
     print(f"\n{adim_sayisi} Adım Sonrası Durum:")
     print("-" * 70)

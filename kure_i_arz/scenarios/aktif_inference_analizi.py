@@ -11,8 +11,6 @@ Friston Hipotezi:
 Atalet (eylemsizlik) sensory deprivation doğurur ve içsel tahmin modelini felç eder."
 """
 
-from ..ontology.asker import AskerAgent
-from ..ontology.archetypes import FelsefiStrateji
 from ..simulation.engine import KureSimulasyonMotoru
 from ..simulation.metrics import OntolojikMetrikler
 

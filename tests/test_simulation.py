@@ -1,4 +1,3 @@
-import pytest
 from kure_i_arz.simulation import KureSimulasyonMotoru, OntolojikMetrikler, AktifInferenceModeli
 
 

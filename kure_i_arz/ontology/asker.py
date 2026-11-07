@@ -14,8 +14,8 @@ Bu amelelik, ceza değil, 'eğlence' (meşguliyet terapisi) formatında bahşedi
 """
 
 from enum import Enum
-from dataclasses import dataclass, field
-from typing import Dict, Any, Optional
+from dataclasses import dataclass
+from typing import Dict, Any
 from .archetypes import FelsefiStrateji, StratejiTipi
 from .ofis import KureIArzOfisi
 
@@ -115,8 +115,8 @@ class AskerAgent:
         # Süreçleri hızlıca geçmeye çalışır
         toplanan = ofis.erzak_topla(20.0)
         ofis.ambara_tasi(toplanan)
-        temizlenen = ofis.temizle_ve_ayikla(18.0)
-        ogutulen = ofis.degirmende_ogut(degirmen_verimi, 15.0)
+        ofis.temizle_ve_ayikla(18.0)
+        ofis.degirmende_ogut(degirmen_verimi, 15.0)
         pisen = ofis.firinda_pisir(12.0)
         
         yenilen = ofis.sofradan_tuket(2.0)
@@ -176,7 +176,7 @@ class AskerAgent:
             yenilen = ofis.sofradan_tuket(1.5)
             self.durum.tuketilen_ekmek += yenilen
             self.durum.canlilik = min(100.0, self.durum.canlilik + 5.0)
-            notlar.append(f"Sofradan helal rızkını yedi, Rezzak'a şükretti. Canlılık tazelendi.")
+            notlar.append("Sofradan helal rızkını yedi, Rezzak'a şükretti. Canlılık tazelendi.")
 
         # Huzur ve canlılık dengesi
         self.durum.canlilik = min(100.0, max(20.0, self.durum.canlilik + 0.5))
@@ -235,7 +235,7 @@ class AskerAgent:
             ofis.ambara_tasi(alinan)
             ofis.temizle_ve_ayikla(12.0)
             ofis.degirmende_ogut(degirmen_verimi, 10.0)
-            ekmek = ofis.firinda_pisir(8.0)
+            ofis.firinda_pisir(8.0)
             self.durum.toplam_kesb += 10.0
 
         # Kendi payı ve infak

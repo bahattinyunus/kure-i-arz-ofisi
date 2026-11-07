@@ -1,4 +1,3 @@
-import pytest
 from kure_i_arz.ontology import (
     Hukumet,
     EsbabPerdesi,
@@ -6,7 +5,6 @@ from kure_i_arz.ontology import (
     AskerAgent,
     FelsefiStrateji,
     StratejiTipi,
-    GorevAsamasi,
 )
 
 
@@ -89,7 +87,7 @@ def test_infak_ve_istifci_arketipleri():
 
     ofis = KureIArzOfisi(baslangic_rezervi=300.0)
     asker_sakir = AskerAgent("Şakir", s_sakir)
-    notu = asker_sakir.adim_at(ofis, degirmen_verimi=1.0, toprak_kalitesi=1.0)
+    asker_sakir.adim_at(ofis, degirmen_verimi=1.0, toprak_kalitesi=1.0)
     assert asker_sakir.durum.huzur_skoru > 0
     assert asker_sakir.durum.atalet_azabi == 0.0
 
