@@ -11,7 +11,7 @@ Asker erzakı yoktan var etmez; hükümet erzakı hazırlar ve ofise yığar.
 yazmaya yetmez. Bunlar mutlak Kudret'in tasarrufundadır.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, List, Any
 import math
 
@@ -83,6 +83,11 @@ class Hukumet:
         hasil_olan_bugday = tohum_sayisi * bereket_carpani
         self.toplam_halk_edilen_enerji += hasil_olan_bugday
         return hasil_olan_bugday
+
+    def mahsulu_kaydet(self, miktar: float) -> None:
+        """Ofiste tohumdan biten mahsulü Halk bilançosuna işler (başağı yaratan Hükümet'tir)."""
+        if miktar > 0:
+            self.toplam_halk_edilen_enerji += miktar
 
     def durum_raporu(self) -> Dict[str, Any]:
         return {

@@ -16,7 +16,7 @@ from ..simulation.engine import KureSimulasyonMotoru
 from ..simulation.metrics import OntolojikMetrikler
 
 
-def senaryo_kargo_ve_kesb():
+def senaryo_kargo_ve_kesb(adim_sayisi: int = 40):
     asker = AskerAgent("Salih İşçi", FelsefiStrateji.itidal())
     motor = KureSimulasyonMotoru(askerler=[asker], baslangic_tarla=200.0)
 
@@ -24,8 +24,8 @@ def senaryo_kargo_ve_kesb():
     print(" SENARYO 2: KESB-İ KUL VS HALK-I HAK ENERJİ BİLANÇOSU")
     print("=" * 70)
 
-    # 40 adım (1 tam yıllık mevsim döngüsü)
-    motor.calistir(40)
+    # Varsayılan 40 adım = 1 tam yıllık mevsim döngüsü
+    motor.calistir(adim_sayisi)
 
     analiz = OntolojikMetrikler.kesb_vs_halk_analizi(
         motor.toplam_kesb, motor.hukumet.toplam_halk_edilen_enerji

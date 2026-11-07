@@ -13,8 +13,8 @@ lojistik aktarma istasyonu ve biyokimyasal işleme tesisidir.
 """
 
 from enum import Enum
-from dataclasses import dataclass, field
-from typing import Dict, List, Any
+from dataclasses import dataclass
+from typing import Dict, Any
 
 
 class ErzakTuru(Enum):
@@ -57,11 +57,13 @@ class KureIArzOfisi:
     def __init__(self, baslangic_rezervi: float = 1000.0):
         self.lojistik = LojistikDurumu(tarla_rezervi=baslangic_rezervi)
         self.toplam_islenen_enerji = 0.0
+        self.toplam_halk_edilen_mahsul = 0.0
 
     def tarlaya_tohum_ek(self, tohum_miktari: float, hasat_verimi: float) -> float:
         """Toprağa tohum atılır (kesb); Hükümet'in yarattığı başak tarlaya eklenir."""
-        yeni_mahsul = tohum_miktari * hasat_verimi
+        yeni_mahsul = max(0.0, tohum_miktari * hasat_verimi)
         self.lojistik.tarla_rezervi += yeni_mahsul
+        self.toplam_halk_edilen_mahsul += yeni_mahsul
         return yeni_mahsul
 
     def erzak_topla(self, kapasite: float) -> float:

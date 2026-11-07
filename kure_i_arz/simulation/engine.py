@@ -7,14 +7,16 @@ zaman döngüsü içerisinde senkronize eden ana orkestrasyon motoru.
 """
 
 from typing import List, Dict, Any, Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass, asdict
+import csv
+import io
 import json
 
 from ..ontology.hukumet import Hukumet
 from ..ontology.esbab import EsbabPerdesi
 from ..ontology.ofis import KureIArzOfisi
 from ..ontology.asker import AskerAgent
-from ..ontology.archetypes import FelsefiStrateji, StratejiTipi
+from ..ontology.archetypes import FelsefiStrateji
 from .metrics import OntolojikMetrikler
 from .active_inference import AktifInferenceModeli
 
@@ -45,9 +47,16 @@ class KureSimulasyonMotoru:
         askerler: Optional[List[AskerAgent]] = None,
         baslangic_tarla: float = 1200.0,
         cömertlik: float = 1.0,
+        tohum: Optional[int] = None,
     ):
+        if baslangic_tarla < 0:
+            raise ValueError("baslangic_tarla negatif olamaz.")
+        if cömertlik <= 0:
+            raise ValueError("cömertlik pozitif olmalıdır.")
+
+        self.tohum = tohum
         self.hukumet = Hukumet(cömertlik_katsayisi=cömertlik)
-        self.esbab = EsbabPerdesi()
+        self.esbab = EsbabPerdesi(tohum=tohum)
         self.ofis = KureIArzOfisi(baslangic_rezervi=baslangic_tarla)
         
         # Eğer ajan verilmediyse varsayılan olarak 3 arketip oluştur
@@ -58,7 +67,11 @@ class KureSimulasyonMotoru:
                 AskerAgent("Salih (İtidal)", FelsefiStrateji.itidal()),
             ]
         else:
-            self.askerler = askerler
+            self.askerler = list(askerler)
+
+        adlar = [asker.ad for asker in self.askerler]
+        if len(adlar) != len(set(adlar)):
+            raise ValueError("Asker adları benzersiz olmalıdır.")
 
         self.aktif_inference_modelleri = {
             asker.ad: AktifInferenceModeli() for asker in self.askerler
@@ -67,6 +80,7 @@ class KureSimulasyonMotoru:
         self.adim = 0
         self.gecmis: List[ZamanAdimiKaydi] = []
         self.toplam_kesb = 0.0
+        self._kaydedilen_mahsul = self.ofis.toplam_halk_edilen_mahsul
 
     def tek_adim_ilerlet(self) -> ZamanAdimiKaydi:
         """
@@ -109,6 +123,11 @@ class KureSimulasyonMotoru:
             olay_notlari.append(f"[{asker.ad}] {eylem_notu}")
 
         self.toplam_kesb += adimlik_kesb
+
+        # Tohumdan biten başak Hükümet'in Halk bilançosuna işlenir
+        yeni_mahsul = self.ofis.toplam_halk_edilen_mahsul - self._kaydedilen_mahsul
+        self.hukumet.mahsulu_kaydet(yeni_mahsul)
+        self._kaydedilen_mahsul = self.ofis.toplam_halk_edilen_mahsul
 
         # 4. Ofis seviyesinde entropik bozulma ve israf kontrolü
         adimlik_ziyan = self.ofis.entropik_bozulma_adimi()
@@ -156,6 +175,8 @@ class KureSimulasyonMotoru:
 
     def calistir(self, adim_sayisi: int = 40) -> List[ZamanAdimiKaydi]:
         """Belirtilen adım sayısı kadar simülasyonu çalıştırır."""
+        if adim_sayisi < 0:
+            raise ValueError("adim_sayisi negatif olamaz.")
         yeni_kayitlar = []
         for _ in range(adim_sayisi):
             kayit = self.tek_adim_ilerlet()
@@ -166,6 +187,7 @@ class KureSimulasyonMotoru:
         """Tüm simülasyonun kümülatif varoluşsal bilançosu."""
         return {
             "toplam_adim": self.adim,
+            "tohum": self.tohum,
             "hukumet_halk_edilen_enerji": round(self.hukumet.toplam_halk_edilen_enerji, 1),
             "askerlerin_toplam_kesbi": round(self.toplam_kesb, 1),
             "kesb_yuzdesi": OntolojikMetrikler.kesb_vs_halk_analizi(
@@ -175,6 +197,46 @@ class KureSimulasyonMotoru:
             "asker_durumlari": [a.durum_raporu() for a in self.askerler],
         }
 
-    def json_export(self) -> str:
+    def gecmis_listesi(self) -> List[Dict[str, Any]]:
+        """Tüm zaman adımı kayıtlarını JSON'a uygun sözlükler olarak döndürür."""
+        return [asdict(kayit) for kayit in self.gecmis]
+
+    def json_export(self, gecmis_dahil: bool = False) -> str:
         """Web arayüzü ve görselleştirme için simülasyon verisini dışa aktarır."""
-        return json.dumps(self.ozet_rapor(), indent=2, ensure_ascii=False)
+        veri = self.ozet_rapor()
+        if gecmis_dahil:
+            veri["gecmis"] = self.gecmis_listesi()
+        return json.dumps(veri, indent=2, ensure_ascii=False)
+
+    CSV_ALANLARI = [
+        "adim", "mevsim", "sicaklik", "tarla_rezervi", "sofra_ekmek", "infak_havuzu",
+        "toplam_israf_telef", "ad", "asama", "canlilik", "atalet_azabi", "mesguliyet_nesesi",
+        "kaygi_seviyesi", "huzur_skoru", "toplam_kesb", "tuketilen_ekmek", "infak_edilen",
+        "serbest_enerji_F", "epistemik_doyum", "tahmin_hatasi",
+    ]
+
+    def csv_export(self) -> str:
+        """Her adım ve her asker için bir satır içeren düz (tidy) CSV çıktısı üretir."""
+        tampon = io.StringIO()
+        yazici = csv.DictWriter(tampon, fieldnames=self.CSV_ALANLARI, lineterminator="\n")
+        yazici.writeheader()
+        for kayit in self.gecmis:
+            for rapor in kayit.asker_raporlari:
+                ai = rapor.get("aktif_inference", {})
+                yazici.writerow({
+                    "adim": kayit.adim,
+                    "mevsim": kayit.mevsim,
+                    "sicaklik": round(kayit.sicaklik, 2),
+                    "tarla_rezervi": round(kayit.tarla_rezervi, 2),
+                    "sofra_ekmek": round(kayit.sofra_ekmek, 2),
+                    "infak_havuzu": round(kayit.infak_havuzu, 2),
+                    "toplam_israf_telef": round(kayit.toplam_israf_telef, 2),
+                    **{k: rapor[k] for k in (
+                        "ad", "asama", "canlilik", "atalet_azabi", "mesguliyet_nesesi",
+                        "kaygi_seviyesi", "huzur_skoru", "toplam_kesb", "tuketilen_ekmek", "infak_edilen",
+                    )},
+                    "serbest_enerji_F": ai.get("serbest_enerji_F"),
+                    "epistemik_doyum": ai.get("epistemik_doyum"),
+                    "tahmin_hatasi": ai.get("tahmin_hatasi"),
+                })
+        return tampon.getvalue()

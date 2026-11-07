@@ -7,7 +7,7 @@ Simülasyon Çekirdeği:
 
 from .engine import KureSimulasyonMotoru, ZamanAdimiKaydi
 from .metrics import OntolojikMetrikler
-from .active_inference import AktifInferenceModeli, SerbestEnerjiDurumu
+from .active_inference import AktifInferenceModeli, SerbestEnerjiDurumu, MAKS_SERBEST_ENERJI
 
 __all__ = [
     "KureSimulasyonMotoru",
@@ -15,4 +15,5 @@ __all__ = [
     "OntolojikMetrikler",
     "AktifInferenceModeli",
     "SerbestEnerjiDurumu",
+    "MAKS_SERBEST_ENERJI",
 ]

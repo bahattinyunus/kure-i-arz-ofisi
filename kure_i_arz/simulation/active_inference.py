@@ -21,6 +21,9 @@ import math
 from dataclasses import dataclass
 from typing import Dict, Any
 
+MAKS_SERBEST_ENERJI = 25.0
+MIN_SERBEST_ENERJI = 0.1
+
 
 @dataclass
 class SerbestEnerjiDurumu:
@@ -52,14 +55,17 @@ class AktifInferenceModeli:
             # Serbest enerji düşer (zihin berraklaşır, flow state)
             kompleksite = 1.5 * (1.0 - tevekkul * 0.7)  # Tevekkül zihinsel yükü azaltır
             dogruluk = 3.0 / (1.0 + self.durum.tahmin_hatasi)
-            self.durum.variational_free_energy = max(0.1, round(kompleksite + self.durum.tahmin_hatasi * 2.0 - dogruluk * 0.3, 3))
+            self.durum.variational_free_energy = max(MIN_SERBEST_ENERJI, round(kompleksite + self.durum.tahmin_hatasi * 2.0 - dogruluk * 0.3, 3))
         else:
             # Atalet durumu: Duyusal girdi yok, içsel model belirsizlikten çöker
             self.durum.tahmin_hatasi = min(5.0, self.durum.tahmin_hatasi + 0.3 * (atalet_seviyesi / 20.0))
             self.durum.epistemik_doyum = max(0.0, self.durum.epistemik_doyum - 3.0)
             
-            # Serbest enerji patlaması (varoluşsal sıkıntı)
-            self.durum.variational_free_energy = round(self.durum.variational_free_energy + 0.8 * (1.0 + atalet_seviyesi / 25.0), 3)
+            # Serbest enerji patlaması (varoluşsal sıkıntı); biyolojik doyma sınırıyla kırpılır
+            artis = 0.8 * (1.0 + atalet_seviyesi / 25.0)
+            self.durum.variational_free_energy = round(
+                min(MAKS_SERBEST_ENERJI, self.durum.variational_free_energy + artis), 3
+            )
 
         return self.durum
 
