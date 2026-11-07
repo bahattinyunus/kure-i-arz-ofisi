@@ -3,19 +3,23 @@ Küre-i Arz Ofisi Komut Satırı Arayüzü (CLI)
 ===========================================
 
 Kullanım:
-  python -m kure_i_arz.cli run [--steps 40]
-  python -m kure_i_arz.cli scenario {atalet|kargo|uc-yol}
-  python -m kure_i_arz.cli web [--port 8080]
-  python -m kure_i_arz.cli export [--output cikti.json]
+  python -m kure_i_arz.cli run [--steps 40] [--seed 42]
+  python -m kure_i_arz.cli scenario {atalet|kargo|uc-yol|infak|active-inference} [--steps N]
+  python -m kure_i_arz.cli benchmark [--steps 50] [--seed 42]
+  python -m kure_i_arz.cli export [--steps 40] [--format json|csv] [--history] [--output dosya]
+  python -m kure_i_arz.cli web [--port 8080] [--no-browser]
 """
 
 import argparse
-import sys
+import functools
 import os
-import json
+import sys
 import webbrowser
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import threading
+from typing import List, Optional
+
+from . import __version__
 
 from .simulation.engine import KureSimulasyonMotoru
 from .scenarios.atalet_vs_say import senaryo_atalet_vs_say
@@ -37,10 +41,49 @@ BANNER = r"""
 """
 
 
+SENARYOLAR = {
+    "atalet": senaryo_atalet_vs_say,
+    "kargo": senaryo_kargo_ve_kesb,
+    "uc-yol": senaryo_uc_yol_mukayesesi,
+    "infak": senaryo_infak_ve_bereket,
+    "active-inference": senaryo_aktif_inference,
+}
+
+SENARYO_TAKMA_ADLARI = {
+    "atalet-vs-say": "atalet",
+    "kesb": "kargo",
+    "kesb-vs-halk": "kargo",
+    "arketipler": "uc-yol",
+    "karsilastirma": "uc-yol",
+    "bereket": "infak",
+    "infak-ve-bereket": "infak",
+    "inference": "active-inference",
+    "friston": "active-inference",
+    "serbest-enerji": "active-inference",
+}
+
+
+def pozitif_tamsayi(deger: str) -> int:
+    try:
+        sayi = int(deger)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"Tam sayı bekleniyordu: {deger!r}")
+    if sayi <= 0:
+        raise argparse.ArgumentTypeError(f"Pozitif bir değer olmalı: {sayi}")
+    return sayi
+
+
+def port_numarasi(deger: str) -> int:
+    sayi = pozitif_tamsayi(deger)
+    if sayi > 65535:
+        raise argparse.ArgumentTypeError(f"Geçersiz port: {sayi}")
+    return sayi
+
+
 def cmd_run(args):
     print(BANNER)
     adim_sayisi = args.steps
-    motor = KureSimulasyonMotoru()
+    motor = KureSimulasyonMotoru(tohum=args.seed)
     print(f">> Simülasyon başlatılıyor ({adim_sayisi} adım)...")
     
     for i in range(1, adim_sayisi + 1):
@@ -64,19 +107,12 @@ def cmd_run(args):
 def cmd_scenario(args):
     print(BANNER)
     secim = args.name.lower()
-    if secim in ["atalet", "atalet-vs-say"]:
-        senaryo_atalet_vs_say()
-    elif secim in ["kargo", "kesb", "kesb-vs-halk"]:
-        senaryo_kargo_ve_kesb()
-    elif secim in ["uc-yol", "arketipler", "karsilastirma"]:
-        senaryo_uc_yol_mukayesesi()
-    elif secim in ["infak", "bereket", "infak-ve-bereket"]:
-        senaryo_infak_ve_bereket()
-    elif secim in ["active-inference", "inference", "friston", "serbest-enerji"]:
-        senaryo_aktif_inference()
+    secim = SENARYO_TAKMA_ADLARI.get(secim, secim)
+    senaryo = SENARYOLAR[secim]
+    if args.steps is None:
+        senaryo()
     else:
-        print(f"Bilinmeyen senaryo: {secim}")
-        print("Geçerli senaryolar: atalet, kargo, uc-yol, infak, active-inference")
+        senaryo(adim_sayisi=args.steps)
 
 
 def cmd_benchmark(args):
@@ -92,7 +128,7 @@ def cmd_benchmark(args):
         AskerAgent("4. Karun (İstifçi)", FelsefiStrateji.istifci_karun()),
         AskerAgent("5. Şakir (İnfak)", FelsefiStrateji.infak_ve_sukr()),
     ]
-    motor = KureSimulasyonMotoru(askerler=askerler, baslangic_tarla=2000.0)
+    motor = KureSimulasyonMotoru(askerler=askerler, baslangic_tarla=2000.0, tohum=args.seed)
     motor.calistir(adim_sayisi)
 
     print("\n" + "=" * 95)
@@ -121,17 +157,25 @@ def cmd_benchmark(args):
             f"{v_skor:<12.1f}"
         )
     print("=" * 95)
-    print("Kazanan / En Yuksek Varolussal Denge:")
+    print("Kazanan / En Yüksek Varoluşsal Denge:")
     print(f"[*] {skor_tablosu[0][0].ad} (Skor: {skor_tablosu[0][2]})")
     print("-" * 95)
 
 
 def cmd_export(args):
-    motor = KureSimulasyonMotoru()
+    motor = KureSimulasyonMotoru(tohum=args.seed)
     motor.calistir(args.steps)
-    dosya = args.output
-    with open(dosya, "w", encoding="utf-8") as f:
-        f.write(motor.json_export())
+    if args.format == "csv":
+        icerik = motor.csv_export()
+    else:
+        icerik = motor.json_export(gecmis_dahil=args.history)
+
+    dosya = args.output or f"kure_sim_data.{args.format}"
+    if dosya == "-":
+        sys.stdout.write(icerik)
+        return
+    with open(dosya, "w", encoding="utf-8", newline="") as f:
+        f.write(icerik)
     print(f"Simülasyon verisi başarıyla kaydedildi: {dosya}")
 
 
@@ -142,18 +186,20 @@ def cmd_web(args):
     
     if not os.path.exists(kok_dizin):
         print(f"Web dizini bulunamadı: {kok_dizin}")
-        return
+        return 1
 
-    os.chdir(kok_dizin)
-    server_address = ("", port)
-    
-    class CustomHandler(SimpleHTTPRequestHandler):
+    class SessizHandler(SimpleHTTPRequestHandler):
         def log_message(self, format, *args):
-            pass # Sessiz log
+            pass
 
-    httpd = HTTPServer(server_address, CustomHandler)
+    handler = functools.partial(SessizHandler, directory=kok_dizin)
+    try:
+        httpd = HTTPServer(("", port), handler)
+    except OSError as hata:
+        print(f"Web sunucusu {port} portunda başlatılamadı: {hata}")
+        return 1
     url = f"http://localhost:{port}"
-    print(f">> Küre-i Arz Ofisi Görsel Web Paneli Başlatıldı:")
+    print(">> Küre-i Arz Ofisi Görsel Web Paneli Başlatıldı:")
     print(f">> {url}")
     print(">> Çıkış için Ctrl+C tuşlayın.\n")
 
@@ -167,51 +213,78 @@ def cmd_web(args):
         httpd.server_close()
 
 
-def main():
+def parser_olustur() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Küre-i Arz Ofisi: Rızık, Esbab ve Sa'y Ontolojisi Simülasyonu"
+        prog="kure-sim",
+        description="Küre-i Arz Ofisi: Rızık, Esbab ve Sa'y Ontolojisi Simülasyonu",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command", help="Komutlar")
 
-    # run komutu
-    p_run = subparsers.add_parser("run", help="Simülasyonu çalıştır")
-    p_run.add_argument("--steps", type=int, default=40, help="Adım sayısı (Varsayılan: 40)")
+    def seed_ekle(alt_parser):
+        alt_parser.add_argument(
+            "--seed", type=int, default=None,
+            help="Stokastik hava modeli için tohum (verilmezse deterministik çalışır)",
+        )
 
-    # scenario komutu
+    p_run = subparsers.add_parser("run", help="Simülasyonu çalıştır")
+    p_run.add_argument("--steps", type=pozitif_tamsayi, default=40, help="Adım sayısı (Varsayılan: 40)")
+    seed_ekle(p_run)
+
     p_scen = subparsers.add_parser("scenario", help="Belirli bir ontolojik senaryoyu çalıştır")
     p_scen.add_argument(
-        "name", choices=["atalet", "kargo", "uc-yol", "infak", "active-inference"], help="Senaryo adı"
+        "name",
+        type=str.lower,
+        choices=list(SENARYOLAR) + list(SENARYO_TAKMA_ADLARI),
+        metavar="name",
+        help="Senaryo adı: " + ", ".join(SENARYOLAR),
     )
+    p_scen.add_argument("--steps", type=pozitif_tamsayi, default=None, help="Adım sayısı (senaryo varsayılanı)")
 
-    # benchmark komutu
     p_bench = subparsers.add_parser("benchmark", help="5 büyük arketipin karşılaştırmalı turnuvasını yürüt")
-    p_bench.add_argument("--steps", type=int, default=50, help="Turnuva adım sayısı (Varsayılan: 50)")
+    p_bench.add_argument("--steps", type=pozitif_tamsayi, default=50, help="Turnuva adım sayısı (Varsayılan: 50)")
+    seed_ekle(p_bench)
 
-    # export komutu
-    p_exp = subparsers.add_parser("export", help="Simülasyon verisini JSON olarak dışa aktar")
-    p_exp.add_argument("--steps", type=int, default=40, help="Adım sayısı")
-    p_exp.add_argument("--output", type=str, default="kure_sim_data.json", help="Çıktı JSON dosya yolu")
+    p_exp = subparsers.add_parser("export", help="Simülasyon verisini JSON veya CSV olarak dışa aktar")
+    p_exp.add_argument("--steps", type=pozitif_tamsayi, default=40, help="Adım sayısı")
+    p_exp.add_argument("--format", choices=["json", "csv"], default="json", help="Çıktı biçimi (Varsayılan: json)")
+    p_exp.add_argument("--history", action="store_true", help="JSON çıktısına adım adım geçmişi ekle")
+    p_exp.add_argument(
+        "--output", type=str, default=None,
+        help="Çıktı dosya yolu ('-' = standart çıktı, varsayılan: kure_sim_data.<format>)",
+    )
+    seed_ekle(p_exp)
 
-    # web komutu
     p_web = subparsers.add_parser("web", help="Etkileşimli web simülasyonunu yerel tarayıcıda aç")
-    p_web.add_argument("--port", type=int, default=8080, help="Web portu (Varsayılan: 8080)")
+    p_web.add_argument("--port", type=port_numarasi, default=8080, help="Web portu (Varsayılan: 8080)")
     p_web.add_argument("--no-browser", action="store_true", help="Tarayıcıyı otomatik açma")
 
-    args = parser.parse_args()
+    return parser
 
-    if args.command == "run":
-        cmd_run(args)
-    elif args.command == "scenario":
-        cmd_scenario(args)
-    elif args.command == "benchmark":
-        cmd_benchmark(args)
-    elif args.command == "export":
-        cmd_export(args)
-    elif args.command == "web":
-        cmd_web(args)
-    else:
-        cmd_run(argparse.Namespace(steps=40))
+
+KOMUTLAR = {
+    "run": cmd_run,
+    "scenario": cmd_scenario,
+    "benchmark": cmd_benchmark,
+    "export": cmd_export,
+    "web": cmd_web,
+}
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    for akis in (sys.stdout, sys.stderr):
+        if hasattr(akis, "reconfigure"):
+            try:
+                akis.reconfigure(encoding="utf-8")
+            except (ValueError, OSError):
+                pass
+
+    args = parser_olustur().parse_args(argv)
+    if args.command is None:
+        args = argparse.Namespace(command="run", steps=40, seed=None)
+    sonuc = KOMUTLAR[args.command](args)
+    return sonuc if isinstance(sonuc, int) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
