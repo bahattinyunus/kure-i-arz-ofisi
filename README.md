@@ -1,158 +1,317 @@
 # `kure-i-arz-ofisi`
 
-**Küre-i Arz Ofisi: Rızık, Esbab ve Sa'y Ontolojisi Simülasyonu**
+**Küre-i Arz Ofisi: Rızık, Esbab, İnfak ve Sa'y Ontolojisi Hesaplamalı Simülasyonu**
 
-> Bir varoluş, meşguliyet ve "kesb" (çaba) simülasyonu. İnsanın "atalet" (eylemsizlik) azabından kurtarılıp, "sa'y" (çalışma) eğlencesiyle kâinat sistemine entegre edilmesinin mimari tasarımı.
+> *"İnsanın atalet (eylemsizlik) azabından kurtarılıp, sa'y (çalışma) eğlencesiyle kâinat sistemine entegre edilmesinin sibernetik, ontolojik ve bilişsel modellemesi."*
 
-[![Python Tests](https://img.shields.io/badge/pytest-11%20passed-emerald.svg)](#-testler-ve-kalite-kontrol)
+[![Python Tests](https://img.shields.io/badge/pytest-16%20passed-emerald.svg)](#-testler-ve-kalite-kontrol)
+[![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
-[![Interface](https://img.shields.io/badge/UI-Interactive%20Web%20Dashboard-blue.svg)](web/index.html)
+[![Interface](https://img.shields.io/badge/UI-Interactive%20Web%20Dashboard-indigo.svg)](web/index.html)
 [![Ontology](https://img.shields.io/badge/Ontology-Mesnevi--i%20Nuriye%20s.224-orange.svg)](#-temel-teorem-core-theorem)
+[![Active Inference](https://img.shields.io/badge/Cognitive-Karl%20Friston%20FEP-purple.svg)](#-bilişsel-sibernetik-aktif-inference-ve-serbest-enerji)
+
+---
+
+## 📑 İçindekiler
+1. [📖 Temel Teorem (Core Theorem)](#-temel-teorem-core-theorem)
+2. [🏛️ Kâinat İşletim Sistemi ve 4 Katmanlı Mimari](#️-kâinat-işletim-sistemi-ve-4-katmanlı-mimari)
+3. [🧬 Kesb-i Kul vs. Halk-ı Hak: Enerji Termodinamiği](#-kesb-i-kul-vs-halk-ı-hak-enerji-termodinamiği)
+4. [⚡ Atalet Azabı ve Varoluşsal Entropi (Mevt-i Müteharrik)](#-atalet-azabı-ve-varoluşsal-entropi-mevt-i-müteharrik)
+5. [🧠 Bilişsel Sibernetik: Aktif İnference ve Serbest Enerji](#-bilişsel-sibernetik-aktif-inference-ve-serbest-enerji)
+6. [🌾 Küre-i Arz Ofisi: 6 Aşamalı Lojistik Döngü](#-küre-i-arz-ofisi-6-aşamalı-lojistik-döngü)
+7. [🎭 5 Büyük Felsefi Arketip ve Mukayese Matrisi](#-5-büyük-felsefi-arketip-ve-mukayese-matrisi)
+8. [🤝 İnfak, İsraf ve Şükür-Bereket Dinamiği](#-infak-israf-ve-şükür-bereket-dinamiği)
+9. [📐 Matematiksel ve Sibernetik Formülasyon Kütüphanesi](#-matematiksel-ve-sibernetik-formülasyon-kütüphanesi)
+10. [🧪 5 Bilimsel ve Felsefi Simülasyon Deneyi](#-5-bilimsel-ve-felsefi-simülasyon-deneyi)
+11. [💻 Kurulum ve Kapsamlı CLI Kullanım Kılavuzu](#-kurulum-ve-kapsamlı-cli-kullanım-kılavuzu)
+12. [🌐 Etkileşimli Görsel Web Paneli (Canvas Engine)](#-etkileşimli-görsel-web-paneli-canvas-engine)
+13. [📂 Proje Dizin Yapısı & Modüler Mimari](#-proje-dizin-yapısı--modüler-mimari)
+14. [🔬 Testler ve Kalite Kontrol](#-testler-ve-kalite-kontrol)
+15. [📚 Felsefi ve Akademik Kaynakça](#-felsefi-ve-akademik-kaynakça)
+16. [📜 Lisans](#-lisans)
 
 ---
 
 ## 📖 Temel Teorem (Core Theorem)
 
 > *"Evet madem hayatı veren odur. O hayatı koruyacak levazımatı da o verecektir. Yalnız, hükûmetin asker için ofislerde cem'ettiği erzakı askerlere taşıttırdığı, temizlettirdiği, öğüttürdüğü, pişirttirdiği gibi, Cenab-ı Hak da hayat için lâzım olan levazımatı küre-i arz ofisinde yaratıp cem'ettikten sonra, o erzakın toplanmasını ve sair ahvalini insana yaptırır ki, insana bir meşguliyet, bir eğlence olsun ve atalet, betalet azabından kurtulsun."*  
-> — **Bediüzzaman Said Nursi, Mesnevi-i Nuriye (S. 224)**
+> — **Bediüzzaman Said Nursi, Mesnevi-i Nuriye (Hubab Risalesi, S. 224)**
 
-Bu depo, yukarıdaki teorem etrafında şekillenen **"Rızık ve Çalışma Paradoksu"**nu hem ontolojik hem de sibernetik/hesaplamalı (computational active inference) bir simülasyon modeliyle çözümler. Sistem, rızkın var edilmesi (**Halk**) ile rızkın elde edilmesi (**Kesb**) arasındaki ince çizgiyi mimari bir metaforla işler.
+Bu proje, Bediüzzaman Said Nursi'nin ortaya koyduğu **"Rızık, Çalışma ve Meşguliyet Paradoksu"**nu hem klasik İslami tefekkür (Ehl-i Sünnet, Tasavvuf, İbn Haldun) hem de modern bilişsel bilim (Karl Friston'ın *Active Inference* ve *Free Energy Principle* teorisi) zaviyesinden matematiksel ve nesne yönelimli bir simülasyon ortamına aktarır.
+
+### Çözümlenen Varoluşsal Sorular:
+1. **Rızık mutlak olarak garanti ise insan neden çalışmak zorundadır?**
+2. **Neden ekmek ağaçlardan hazır somunlar halinde pişmiş olarak sarkmaz veya gökten hazır inmez?**
+3. **Eylemsizlik (atalet) neden insan zihninde ve bedeninde derin bir varoluşsal azap ve depresif entropi üretir?**
+4. **Çalışmak (sa'y) bir ceza mıdır, yoksa varoluşun tadına varılması için lütfedilmiş fıtri bir meşguliyet ve "eğlence" midir?**
+5. **İnsanın emeği (kesb) ile Yaratıcı'nın yaratması (halk) arasındaki niceliksel ve niteliksel oran nedir?**
+6. **Toplumsal infak ve şükür bereket doğururken, mülkiyet hırsı ve istifçilik neden çürüme ve anksiyete doğurur?**
 
 ---
 
-## 🏛️ Sistem Mimarisi: Asker ve Ofis Metaforu
+## 🏛️ Kâinat İşletim Sistemi ve 4 Katmanlı Mimari
 
-Kâinatın işleyiş motoru (runtime environment) olan **"Esbab" (sebepler) perdesi**, insanın çalışma motivasyonunu korumak ve zihnini ataletten kurtarmak üzere tasarlanmıştır.
+Simülasyon, kâinatı hiyerarşik ve birbiriyle geri beslemeli çalışan 4 ana katman halinde modeller:
 
 ```mermaid
 flowchart TD
-    subgraph HUKUMET ["🏛️ HÜKÜMET (Sâni-i Zülcelâl / Rezzâk-ı Mutlak)"]
-        H1["Hayat Bahşetme & Rezzakiyet Garantisi"]
-        H2["Kozmik Girdiler: Güneş Füzyonu, Yağmur Kargo Filosu, DNA"]
+    subgraph HUKUMET ["🏛️ 1. HÜKÜMET-İ EZELİYE (Rezzâk-ı Mutlak / Sâni-i Zülcelâl)"]
+        H1["Hayat Bahşetme ve Yaşamsal Güvence (Rezzakiyet Kotası)"]
+        H2["Kozmik Girdiler: Güneş Füzyonu, Hidrolojik Yağmur Kargosu, DNA Kodu"]
+        H3["Rahmet ve Bereket Regülasyonu (Şükür Çarpanı)"]
     end
 
-    subgraph ESBAB ["🌐 ESBAB PERDESİ (Fiziksel & Doğal Kanunlar)"]
-        E1["Mevsimsel Döngüler & Termodinamik"]
-        E2["Biyosferik Nedensellik Ağı"]
+    subgraph ESBAB ["🌐 2. ESBAB PERDESİ (Fiziksel Kanunlar ve Sünnetullah)"]
+        E1["Termodinamik Mevsimler (İlkbahar -> Yaz -> Sonbahar -> Kış)"]
+        E2["Rüzgar Akımları, Atmosferik Nem ve Toprak Mikrobiyotası"]
+        E3["İzzet Muhafazası: Kudret ile İnsan Arasındaki Nedensellik Perdesi"]
     end
 
-    subgraph OFIS ["🏢 KÜRE-İ ARZ OFİSİ (Lojistik & Biyosfer Ambarı)"]
-        O1["1. Tarla: Tohum & Başak Rezervi"]
-        O2["2. Ambar: Ham Mahsul Nakli"]
-        O3["3. Elek İstasyonu: Temizleme & Ayıklama"]
-        O4["4. Değirmen: Öğütme & Un"]
-        O5["5. Fırın: Hamur Yoğurma & Ekmek"]
-        O6["6. Sofra: Tüketim, Şükür & İntifa"]
+    subgraph OFIS ["🏢 3. KÜRE-İ ARZ OFİSİ (Biyosfer ve Lojistik Ambarı)"]
+        O1["🌾 1. Tarla: Tohum & Başak Rezervi"]
+        O2["📦 2. Ambar: Ham Mahsul Depolama"]
+        O3["✨ 3. Elek: Temizleme & Ayıklama"]
+        O4["⚙️ 4. Değirmen: Kinetik Öğütme & Un"]
+        O5["🔥 5. Fırın: Hamur Yoğurma & Ekmek"]
+        O6["🍞 6. Sofra: Tüketim, Şükür & İntifa"]
+        O7["🤝 Sosyal Dayanışma: İnfak Havuzu & İsraf Takibi"]
     end
 
-    subgraph ASKER ["👤 ASKER (İnsan / Bilişsel Edge Agent)"]
-        A1["Kesb (Cüz'i İrade / Tercih / Emek)"]
-        A2["Meşguliyet & 'Eğlence' (Flow State)"]
-        A3["Atalet Azabından Kurtuluş & Sekine"]
+    subgraph ASKER ["👤 4. ASKER AGENTLER (İnsan / Bilişsel Edge Node)"]
+        A1["Kesb (Cüz'i İrade, Tercih ve Emek)"]
+        A2["Meşguliyet Terapisi & Flow State ('Eğlence')"]
+        A3["Aktif İnference: Tahmin Hatası ve Serbest Enerji Minimizasyonu"]
+        A4["Varoluşsal Denge: Sekine ve Şükür"]
     end
 
-    HUKUMET -->|Halk-ı Hak %99.9| ESBAB
-    ESBAB --> OFIS
-    ASKER -->|Kesb-i Kul %0.1| OFIS
-    OFIS -->|Nimet & Şükür| ASKER
+    HUKUMET -->|Halk-ı Hak %99.9 Kozmik Enerji| ESBAB
+    ESBAB -->|Çevresel Parametreler & Mevsim Akışı| OFIS
+    ASKER -->|Kesb-i Kul %0.1 Tetikleme & Efor| OFIS
+    OFIS -->|Nimet, Rızık & Yaşamsal İdame| ASKER
+    ASKER -.->|Şükür ve İnfak Geri Beslemesi| HUKUMET
+    OFIS -.->|İsraf ve Telef Entropisi| ESBAB
 ```
 
-### Komponent Karşılıkları Tablosu
+### Katman Tanımları ve İşlevleri:
 
-| Komponent | Kâinat Karşılığı | Fonksiyon / Özellik |
+| Katman | Ontolojik Karşılık | Fonksiyonu ve Simülasyon Görevi |
 | :--- | :--- | :--- |
-| **Hükümet** | Sâni-i Zülcelâl (Rezzak) | Hayatı veren ve o hayatı idame ettirecek enerjiyi (rızkı) mutlak olarak yoktan var eden ana sistem. |
-| **Küre-i Arz Ofisi** | Dünya / Biyosfer | Rızkın depolandığı, ekolojik döngülerle paketlendiği devasa veri tabanı ve lojistik merkezi. |
-| **Asker** | İnsan | Kendisine verilen rızkı yaratmakla değil; aramak, işlemek ve tüketmekle görevli uç birim (edge agent). |
-| **Taşıma / Pişirme** | Sa'y ve Kesb (Çaba) | Rızkın potansiyel halden kinetik ve kullanılabilir hale dönüştürülmesi için gereken iş yükü. |
-| **Meşguliyet** | Psikolojik Dengeleyici | Sistemi entropiden (atalet ve çürümeden) koruyan, insan zihnine "eğlence" formatında sunulmuş varoluşsal terapi. |
+| **1. Hükümet** | Sâni-i Zülcelâl (Rezzak-ı Kerim) | Hayatı yoktan var eder. Güneş füzyonunu, hidrolojik çevrimi ve buğday tohumundaki 17.000.000.000 baz çiftlik genetik şifreyi mutlak kudretiyle yaratır. |
+| **2. Esbab Perdesi** | Fiziksel Kanunlar (Sünnetullah) | Aklın nazarında kudretin izzetini korur. İnsana eylem yapabileceği, neden-sonuç bağı kurabileceği öngörülebilir bir fiziksel matris (mevsimler, değirmen rüzgarı, sıcaklık) sunar. |
+| **3. Küre-i Arz Ofisi** | Dünya Biyosferi & Lojistik Ağı | Gezegen ölçeğindeki ambar, elek, değirmen ve fırın lojistiği. Erzak burada potansiyel halden kinetik ve tüketilebilir hale getirilir. |
+| **4. Asker (Ajan)** | İnsan (Halife-i Zemin) | Rızkı yoktan var etmez. Verilen hammaddeleri taşır, eler, öğütür ve pişirir. Bu sayede can sıkıntısından kurtulur, canlılığını korur ve şükürle tekamül eder. |
 
 ---
 
-## 🔍 Modül 1: Atalet Azabı (The Torment of Idleness)
+## 🧬 Kesb-i Kul vs. Halk-ı Hak: Enerji Termodinamiği
 
-Sistem tasarımında insanın boş kalması (idle state), ontolojik olarak "yokluğa" (adem) en yakın durumdur. Bediüzzaman'ın sisteminde eylemsizlik, varlık içinde bir çürümedir. Çalışmak (meşguliyet), donanımsal bir gerekliliktir.
+Bir somun ekmeğin meydana gelebilmesi için kâinatta harekete geçen kuvvetler incelendiğinde insanın emeği (kesb) ile Yaratıcı'nın tasarrufu (halk) arasındaki dehşetli oran gün yüzüne çıkar:
 
-> *"Atalet, vücud içinde ademdir, mevt-i müteharriktir (hareketli bir ölümdür). Sa'y (çaba) ise, adem içinde vücuttur, hayat-ı müteyakkızdır (uyanık bir hayattır)."*  
-> — **Bediüzzaman Said Nursi, Mektubat**
+```
+                            [ BİR SOMUN EKMEK ]
+                                    │
+         ┌──────────────────────────┴──────────────────────────┐
+         ▼                                                     ▼
+   Halk-ı Hak (%99.9+)                                  Kesb-i Kul (%0.1)
+   ───────────────────                                  ─────────────────
+   • Güneş çekirdek füzyonu (1.5x10^7 K)                • Tohumu avuçla toprağa saçmak
+   • Dünyanın 23.5° eksen eğikliği ve mevsimler         • Orakla başağı biçmek
+   • Okyanus buharlaşması & yağmur kargo filoları       • Değirmen bendine suyu salmak
+   • Topraktaki milyarlarca mikoriza ve bakteri         • Hamura maya katıp fırına sürmek
+   • Buğday tohumundaki DNA & fotosentez sentezi        • Sofraya oturup lokmayı çiğnemek
+```
 
-> *"Durgun su çabuk bozulur; hareket eden, akan su ise her daim temiz ve paktır."*  
-> — **İbn Haldun, Mukaddime**
+### Matematiksel Enerji Oranı:
+$$\text{Kesb Oranı} = \frac{W_{\text{kesb}}}{W_{\text{halk}} + W_{\text{kesb}}} \times 100 \approx 0.1\%$$
 
-Çalışmak, insanın rızkı *yaratması* için değil, atalet zindanından (entropy) kurtulup varoluşunu hissetmesi için tasarlanmış bir **"eğlence"** ve **"fıtri bir ibadet"**tir.
+$$\text{Bereket Çarpanı} = \frac{W_{\text{halk}}}{\max(1, W_{\text{kesb}})} \approx 1000\times$$
 
-### Matematiksel Modeli (Atalet Entropisi):
+İnsan bu denklemde fabrikanın sahibi veya enerjinin üreticisi değil; yalnızca **düğmeye basan operatör** mesabesindedir. Kulun cüz'i iradesi ve çabası (kesb), ilahi sonsuz kudret hazinelerinin kapısını açan bir **şifre anahtarı**dır.
+
+> *"Biz sadece toprağı süren, tohumu atan ve fırını yakan ameleleriz. Tohumu karanlık toprak altında çatlatıp boy attıran, güneş ışığını glikoza çeviren ve yağmuru kargo filosu gibi indiren Hükümet-i Ezeliyedir."*
+
+---
+
+## ⚡ Atalet Azabı ve Varoluşsal Entropi (Mevt-i Müteharrik)
+
+Bediüzzaman Said Nursi'nin ontolojisinde eylemsizlik (atalet), sadece tembellik değil; **"vücud içinde adem"** (varlık içinde yokluk) ve **"mevt-i müteharrik"** (hareketli ölüm) olarak tanımlanır.
+
+### Neden Atalet Bir Azaptır?
+1. **Biyolojik ve Nörolojik Boyut:** İnsan beyni dopamin, serotonin ve endorfin ödül mekanizmalarını hedef odaklı çaba (teleolojik eylem) üzerine kurgulamıştır. Hiçbir iş yapmayan bir insanın duyusal girdileri (sensory input) körelir, prefrontal korteks amaçsızlık bunalımına girer.
+2. **Termodinamik Boyut:** Yaşayan organizmalar negatif entropi ($-\Delta S$) tüketerek nizamlarını korurlar (Schrödinger, *What is Life?*). Hareketsizlik, sistemin termodinamik ve psikolojik entropisinin patlamasına sebep olur.
+3. **Eğlence Olarak Sa'y:** Metinde geçen *"insana bir meşguliyet, bir eğlence olsun"* ifadesi, çalışmanın bir ceza değil; aksine can sıkıntısı cehenneminden insanı kurtaran bir **ruhsal terapi** olduğunu gösterir.
+
+### Atalet Entropisi Formülasyonu:
 $$S_{\text{atalet}} = \ln\left(1 + 10 \cdot \frac{\text{Atalet}}{\max(1, \text{Canlılık})}\right)$$
 
-Boş kalan ajanın canlılığı düşerken, içsel entropisi ($S_{\text{atalet}}$) logaritmik olarak patlar ve zihin mevt-i müteharrik (psikolojik çöküş) evresine girer.
+Boş kalan ajanın canlılığı düşerken, iç entropisi logaritmik olarak tırmanır. Birey, rızık sıkıntısı çekmese dahi derin bir anlamsızlık buhranına sürüklenir.
+
+> *"Durgun su çabuk kokar ve bozulur; hareket eden, çağıldayan akarsu ise her daim pak ve diridir."*  
+> — **İbn Haldun, Mukaddime**
 
 ---
 
-## ⚙️ Modül 2: Tevekkül ve Sa'y Entegrasyonu (Integration of Trust and Effort)
+## 🧠 Bilişsel Sibernetik: Aktif İnference ve Serbest Enerji
 
-Askerin, *"Hükümet nasıl olsa erzakı ofise koydu, o halde bekleyeyim ağzıma düşsün"* demesi nasıl ki askeri disipline ve nizam-ı âleme aykırıysa; insanın da *"Rezzak olan Allah'tır"* diyerek esbabı (sebepleri) terk etmesi kâinatın yazılım mantığına (Sünnetullah) aykırıdır.
+Modern hesaplamalı nörobilimin en güçlü çerçevelerinden biri olan **Karl Friston'ın Serbest Enerji Prensibi (Free Energy Principle - FEP)** ve **Aktif İnference (Active Inference)** yaklaşımı, Mesnevi-i Nuriye'deki bu teoremi sibernetik olarak kanıtlar:
 
-Bu durum, Mevlânâ'nın Mesnevî'sindeki meşhur **"Aslan ve Orman Hayvanları"** kıssasında kodlanmıştır:
+```
+                  ┌────────────────────────────────────────┐
+                  │    İÇSEL ÜRETİCİ MODEL (ZİHİN)         │
+                  │       p(o, s) - Beklentiler ve İnançlar│
+                  └───────────────────┬────────────────────┘
+                                      │
+                         Markov Battaniyesi (Duyusal / Eylemsel)
+                                      │
+                  ┌───────────────────┴────────────────────┐
+                  │   EYLEM (Sa'y & Kesb)                 │
+                  │   - Tohum ekme, taşıma, öğütme, pişirme│
+                  └───────────────────┬────────────────────┘
+                                      │
+                                      ▼
+                  ┌────────────────────────────────────────┐
+                  │     ÇEVRE (Küre-i Arz Ofisi)           │
+                  │   - Dokunma, un kokusu, ekmek lezzeti   │
+                  └───────────────────┬────────────────────┘
+                                      │
+                         Duyusal Geri Bildirim (Sensory Input)
+                                      ▼
+                  Tahmin Hatasının Minimizasyonu (F ↓)
+```
 
-> **Aslan (Esbabı ve çalışmayı savunan):**  
-> *"Evet, tevekkül rehberdir ama 'Deveni bağla da öyle tevekkül et' (Hadis) emrini de unutma! Peygamber, 'Çalışıp kazanan Allah'ın sevgilisidir' dedi. Tevekkül ediyorsan da, çalışarak tevekkül et!"*  
-> **Mevlânâ'nın Çıkarımı:**  
-> *"Çalışmak, gayret etmek, Allah'ın takdirine karşı gelmek değildir; bilakis o takdirin kilidini açmak için anahtarı çevirmektir."*  
-> — **Mevlânâ Celâleddîn-i Rûmî, Mesnevî (1. Cilt)**
+### Varyasyonel Serbest Enerji Denklemi:
+$$F = D_{KL}\big(q(\theta) \parallel p(\theta)\big) - \mathbb{E}_q\big[\ln p(o \mid \theta)\big] = \text{Karmaşıklık} - \text{Doğruluk}$$
 
-> *"İnsan için ancak çalıştığının karşılığı vardır."*  
-> — **Kur'an-ı Kerim, Necm Suresi: 39**
+- **Atalet Halinde:** Eylem sıfırlanır, duyusal geri bildirim kesilir. İç model dış dünyayı doğrulayamaz. Tahmin hatası birikir, serbest enerji ($F$) patlar $\rightarrow$ Varoluşsal bunalım, anksiyete, depresyon.
+- **Sa'y Döngüsünde (Epistemic & Pragmatic Foraging):** İnsan buğdayı taşırken kas dokunma hissi alır; değirmende taşın sesini duyar; fırında taze pişmiş ekmeğin kokusunu koklar. Sürekli duyusal teyit alan beyin, tahmin hatasını minimize eder, serbest enerji düşer ($F \to \min$) ve zihin huzur/akış (flow) haline girer.
 
----
-
-## 🧬 Modül 3: Kesb vs. Halk (Acquisition vs. Creation)
-
-Bir buğday tanesinin var olabilmesi için Güneş'in hassas açısına, Dünya'nın dönüş hızına, bulutların sevkine ve toprağın kimyasına ihtiyaç vardır. İnsanın (askerin) gücü bunları "Halk" etmeye (yaratmaya) yetmez. İnsan sadece tohumu toprağa atar (Kesb/Tercih).
-
-> *"Biz sadece toprağı süren, tohumu atan, hasadı kaldıran ve değirmende öğüten işçileriz. Tohumun içindeki DNA'yı programlayan, güneşi reaktör gibi çalıştıran, yağmuru bir kargo filosu gibi indiren Hükümettir (Kudret-i İlahiye)."*
-
-Tasavvuf ontolojisinde bu, **"Kesb-i Kul, Halk-ı Hak"** (Kulun çabalaması, Allah'ın yaratması) prensibiyle açıklanır.
-
-> *"Varlıkta sebeplere yapışmak şirktir (Yaratıcıyı unutmak); sebepleri tamamen reddetmek ise şeriata ve akla aykırıdır."*  
-> — **Muhyiddin İbnü'l-Arabî, Fütûhât-ı Mekkiyye**
-
-### Enerji Bilançosu:
-$$\frac{W_{\text{kesb}}}{W_{\text{halk}} + W_{\text{kesb}}} \approx 0.001 \quad (\%0.1)$$
-İnsanın fiziksel payı sadece tetikleyici bir anahtardır; devasa fabrikayı işleten Hükümet-i Ezeliyedir.
-
----
-
-## 🧠 Bilişsel Sibernetik: Aktif İnference (Aktif Çıkarım) ve Meşguliyet
-
-Modern bilişsel bilim ve Karl Friston'ın **Serbest Enerji Prensibi (Free Energy Principle)** ışığında:
-
-Canlı organizmalar çevreleriyle aktif etkileşime girerek varyasyonel serbest enerjilerini ($F$) minimize ederler:
-$$F = D_{KL}(q(\theta) \parallel p(\theta)) - \mathbb{E}_q[\ln p(o \mid \theta)]$$
-
-1. **Atalet Durumu (Sensory Deprivation & Inaction):** Çevreyle etkileşim durduğunda içsel model tahmin hatası üretir, belirsizlik patlar ve zihin anksiyete/depresyona sürüklenir.
-2. **Sa'y Döngüsü (Active Inference / Epistemic Foraging):** Buğdayı taşıyan, eleyen, öğüten insan beyni sürekli duyusal teyit alır; tahmin hatası düşer, serbest enerji dengelenir. Çalışma bu nedenle bir **terapi** ve **"eğlence"** formatındadır.
+Çalışmak, insan beyninin kâinatla kurduğu en temel **bilişsel arayüz**dür.
 
 ---
 
-## 🎭 3 Felsefi Arketip Karşılaştırması
+## 🌾 Küre-i Arz Ofisi: 6 Aşamalı Lojistik Döngü
 
-Simülasyonda 3 farklı zihin yapısı aynı şartlar altında test edilmektedir:
+Sistem, bir buğday tanesinin sofraya geliş serüvenini 6 ardışık lojistik istasyon üzerinden modeller:
 
-| Metrik / Özellik | Zeyd (Atalet & Cebriye) | Amr (Hırs & Mutezile) | Salih (İtidal & Sünnetullah) |
-| :--- | :--- | :--- | :--- |
-| **Felsefi Temel** | Tembel Tevekkül, Sebepleri Terk | Şirk-i Esbab, Aşırı Maddecilik | Kesb kuldan, Halk Hak'tan |
-| **Çalışma Motivasyonu** | %5 (Sıfıra yakın) | %100 (Aşırı çılgın) | %80 (Dengeli ritim) |
-| **Tevekkül Seviyesi** | %95 (Pasif) | %5 (Kaygılı) | %90 (Aktif & Huzurlu) |
-| **Atalet Azabı** | **100.0 (Maksimum Azap)** | 0.0 | 0.0 |
-| **Varoluşsal Kaygı** | 100.0 | **100.0 (Burnout)** | **0.0 (Huzur)** |
-| **Huzur / Sekine** | 0.0 | 10.0 | **100.0 (Zirve)** |
-| **Sonuç** | *Mevt-i müteharrik (Canlı ölü)* | *Tükenmişlik ve rızık korkusu* | *Sağlıklı, dinç, şükür ehli* |
+```
+[ TOHUM EKİMİ ] ──> [ TARLA REZERVİ ] ──> [ AMBAR NAKLİ ]
+  (Cüz'i İrade)      (Halk-ı Hak %99.9)      (Taşıma Sa'yı)
+                                                  │
+                                                  ▼
+[ SOFRA & İNTİFA ] <── [ FIRIN OCAĞI ] <── [ YEL DEĞİRMENİ ] <── [ TEMİZLEME ELEĞİ ]
+ (Şükür & Yenilenme)    (Ateşte Pişirme)    (Kinetik Öğütme)     (Samanı Ayıklama)
+```
+
+1. **🌾 Tarla İstasyonu (Tohum & Başak):** Asker tohumu saçar. Hükümet'in kozmik enerjisi (güneş ve yağmur) 1 tohumdan 70 ila 700 başak yaratır.
+2. **📦 Ambar İstasyonu (Taşıma & Nakil):** Olgunlaşan ekin tarladan sırtta veya sepetlerde ofis ambarına taşınır (Bedensel meşguliyet).
+3. **✨ Elek İstasyonu (Ayıklama & Tasfiye):** Ham mahsul elenir, saman ve çöp ayrılır; %85 saf buğday elde edilir (Zihinsel odaklanma).
+4. **⚙️ Yel Değirmeni İstasyonu (Kinetik Öğütme):** Sebepler perdesindeki rüzgar akımıyla değirmen taşları döner, sert buğday taneleri yumuşak una dönüşür (Ritmik huzur).
+5. **🔥 Fırın İstasyonu (Yoğurma & Pişirme):** Un suyla mayalanır, odun ateşinde ekmek pişirilir. 1 kg undan ~1.3 kg taze ekmek çıkar (Üretim neşesi).
+6. **🍞 Sofra İstasyonu (Tüketim, Şükür & İntifa):** Hazır rızık afiyetle yenir, Rezzak-ı Kerim'e hamd edilir. Canlılık tazelenir.
 
 ---
 
-## 💻 Kurulum ve Hızlı Başlangıç
+## 🎭 5 Büyük Felsefi Arketip ve Mukayese Matrisi
 
-Sistem sıfır bağımlılıkla Python standart kütüphanesiyle doğrudan çalışabilir.
+Simülasyonda insanların varoluşa, çalışmaya ve rızka bakışını temsil eden **5 temel felsefi ekol** simüle edilir:
+
+| Metrik / Nitelik | 💤 Zeyd (Cebriye / Atalet) | ⚡ Amr (Mutezile / Hırs) | 📦 Karun (Tekasür / İstifçi) | 🛡️ Salih (Sünnetullah / İtidal) | 🌾 Şakir (Fütüvvet / İnfak) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Temel Felsefe** | Tembel tevekkül, sebepleri terk | Şirk-i esbab, "ben yarattım" | Mülk benimdir, tekasür | Kesb kuldan, Halk Hak'tan | Rızık emanettir, infak berekettir |
+| **Çalışma Arzusu** | %5 (Neredeyse sıfır) | %100 (Çılgınca/durmaksızın) | %95 (Aşırı biriktirici) | %80 (Dengeli ve nizamlı) | %85 (Şevkle ve neşeyle) |
+| **Tevekkül Derecesi**| %95 (Pasif/sahte tevekkül) | %5 (Sıfıra yakın) | %0 (Tamamen esbaba tapar) | %90 (Hakiki tevekkül) | %98 (Zirve tevekkül ve rıza) |
+| **İnfak / Paylaşım** | %0 (Başkasına bağımlı) | %0 (Kendi tüketir) | %0 (Asla paylaşmaz) | %15 (Dengeli zekat/infak) | **%40 (Yüksek diğerkâmlık)** |
+| **Atalet Azabı** | **100.0 (Maksimum buhran)**| 0.0 | 0.0 | 0.0 | 0.0 |
+| **Varoluşsal Kaygı** | 100.0 (İçsel çöküş) | **100.0 (Burnout/stres)** | **100.0 (Mülk korkusu)** | 0.0 (Huzur) | **0.0 (Sıfır endişe)** |
+| **Huzur / Sekine** | 0.0 | 10.0 | 0.0 | 95.0 | **100.0 (Tam itminan)** |
+| **Free Energy ($F$)**| **95+ (Entropi patlaması)**| 1.45 (Karmaşıklık cezası) | 1.50 | 0.70 (Düşük) | **0.50 (Minimum serbest enerji)**|
+| **Nihai Akıbet** | *Mevt-i müteharrik (Canlı ölü)* | *Tükenmişlik ve rızık korkusu* | *Mahsulü çürür, yalnız ölür* | *Sıhhatli, dinç ve mutmain* | *Bereket şampiyonu, toplumun direği* |
+
+---
+
+## 🤝 İnfak, İsraf ve Şükür-Bereket Dinamiği
+
+Bediüzzaman'ın **İktisat Risalesi** ve Kur'an-ı Kerim'in iktisadi ilkeleri simülasyona matematiksel bir kural olarak işlenmiştir:
+
+> *"Andolsun, eğer şükrederseniz elbette size (nimetimi) artırırım. Ve eğer nankörlük ederseniz, şüphesiz azabım çok şiddetlidir."*  
+> — **Kur'an-ı Kerim, İbrahim Suresi: 7**
+
+> *"Mallarını Allah yolunda harcayanların durumu, yedi başak bitiren ve her başağında yüz dane bulunan bir tohum gibidir."*  
+> — **Kur'an-ı Kerim, Bakara Suresi: 261**
+
+### İki Karşıt Toplumsal Dinamik:
+1. **İstifçilik ve İsraf (Karun Paradigması):** Rızkı tekelinde toplayıp dolaşıma sokmayan ajanın ambarındaki buğday böceklenir, fırındaki ekmeği küflenir (`entropik_bozulma_adimi`). İsraf arttıkça kâinat sistemindeki bereket katsayısı düşer.
+2. **İnfak ve Şükür (Şakir Paradigması):** Kazandığı rızkın fazlasını toplumun ortak "İnfak Havuzu"na bağışlayan ajanın hareketi, Sünnetullah gereğince Hükümet katında **"Bereket Çarpanı"**nı $1.0\times$'dan $2.5\times$'a kadar fırlatır. Tembellik veya hastalık sebebiyle düşkün kalmış askerler de bu havuzdan beslenerek ölümden kurtulur.
+
+---
+
+## 📐 Matematiksel ve Sibernetik Formülasyon Kütüphanesi
+
+Simülasyon motorunun arkasındaki matematiksel çekirdek 7 temel denklemden oluşur:
+
+### 1. Kozmik Girdi ve Halk Enerjisi
+$$E_{\text{halk}}(t) = I_{\text{gunes}}(t) + 5 \cdot Q_{\text{yagmur}}(t) + \sum \big(N_{\text{tohum}} \cdot 70 \cdot B_{\text{toprak}} \cdot K_{\text{sukur}}\big)$$
+
+### 2. Atalet Entropisi (Psychological Idleness Entropy)
+$$S_{\text{atalet}} = \ln\left(1 + 10 \cdot \frac{\text{Atalet}}{\max(1, \text{Canlılık})}\right)$$
+
+### 3. Huzur ve Sekine İndeksi
+$$\text{Sekine} = \big(0.4 \cdot \text{Canlılık} + 0.6 \cdot \text{Meşguliyet}\big) \cdot \left(1 - \frac{\text{Kaygı}}{120}\right) \cdot \left(0.5 + 0.5 \cdot \text{Tevekkül}\right)$$
+
+### 4. Varyasyonel Serbest Enerji (Free Energy Principle)
+$$F(t) = D_{KL}\big(q(\theta) \parallel p(\theta)\big) - \mathbb{E}_q\big[\ln p(o \mid \theta)\big]$$
+
+### 5. Bereket Katsayısı (Donation & Gratitude Multiplier)
+$$K_{\text{bereket}} = 1.0 + 1.5 \cdot \left(1 - \exp\left(-2.5 \cdot \frac{\text{İnfak}}{\max(1, \text{Tüketim})}\right)\right)$$
+
+### 6. Gini Eşitsizlik Katsayısı
+$$G = \frac{\sum_{i=1}^n \sum_{j=1}^n |x_i - x_j|}{2n^2 \bar{x}}$$
+
+### 7. Varoluşsal Kalite Skoru (Total Existential Wellness)
+$$W_{\text{varoluş}} = 0.45 \cdot \text{Canlılık} + 0.55 \cdot \text{Huzur} - 5.0 \cdot F - 0.3 \cdot S_{\text{atalet}}$$
+
+---
+
+## 🧪 5 Bilimsel ve Felsefi Simülasyon Deneyi
+
+Depo, komut satırından tek satırla çalıştırılabilen 5 kapsamlı laboratuvar deneyi içerir:
+
+### Deney 1: Atalet Azabı vs. Sa'y Hayatı (`atalet`)
+Tembel bir ajan (Zeyd) ile çalışan bir ajanın (Salih) 40 adımlık yaşam seyrini kıyaslar. Zeyd'in hazır ekmek yemesine rağmen can sıkıntısından nasıl çöktüğünü, Salih'in ise yoruldukça nasıl dirildiğini gösterir.
+```bash
+python -m kure_i_arz.cli scenario atalet
+```
+
+### Deney 2: Kesb-i Kul vs. Halk-ı Hak Enerji Bilançosu (`kargo`)
+100 somun ekmek üretmek için harcanan insan kas gücü (kesb) ile güneş, su döngüsü ve biyosferin harcadığı kudreti (halk) ölçer. İnsanın payının %0.1 civarında olduğunu ispatlar.
+```bash
+python -m kure_i_arz.cli scenario kargo
+```
+
+### Deney 3: Üç Yol Mukayesesi (`uc-yol`)
+Atalet (Cebriye), Hırs (Mutezile) ve İtidal (Sünnetullah) yaklaşımlarının aynı ofis koşullarında eşzamanlı turnuvasıdır.
+```bash
+python -m kure_i_arz.cli scenario uc-yol
+```
+
+### Deney 4: İnfak ve Bereket vs. İstifçilik ve İsraf (`infak`)
+Şakir (İnfak ehli), Karun (İstifçi) ve düşkün Zeyd'in toplumsal simülasyonu. İstiflenen ekmeğin çürümesi, infak edilen ekmeğin ise bereket çarpanıyla toplumu ihya etmesi gözlemlenir.
+```bash
+python -m kure_i_arz.cli scenario infak
+```
+
+### Deney 5: Karl Friston Aktif İnference Bilişsel Deneyi (`active-inference`)
+Ajanların duyusal kestirim hataları, epistemik doyumları ve serbest enerji ($F$) eğrileri bilişsel sibernetik telemetrisiyle raporlanır.
+```bash
+python -m kure_i_arz.cli scenario active-inference
+```
+
+---
+
+## 💻 Kurulum ve Kapsamlı CLI Kullanım Kılavuzu
+
+Proje sıfır dış bağımlılıkla (saf Python standart kütüphanesi) çalışabilir. Görsel testler ve web paneli için hiçbir ekstra paket kurulumu zorunlu değildir.
 
 ### 1. Depoyu Klonlayın
 ```bash
@@ -160,104 +319,183 @@ git clone https://github.com/bahattinyunus/kure-i-arz-ofisi.git
 cd kure-i-arz-ofisi
 ```
 
-### 2. Simülasyonu Çalıştırın (CLI)
+### 2. Standart Simülasyon Koşusu (`run`)
+İstediğiniz adım sayısı kadar temel simülasyonu çalıştırın:
 ```bash
-# 40 adımlık temel simülasyonu yürüt
 python -m kure_i_arz.cli run --steps 40
-
-# 3 Arketip Karşılaştırmalı Deneyini Çalıştır
-python -m kure_i_arz.cli scenario uc-yol
-
-# Atalet Azabı vs Sa'y Hayatı Deneyi
-python -m kure_i_arz.cli scenario atalet
-
-# Kesb vs Halk Enerji Bilançosu Deneyi
-python -m kure_i_arz.cli scenario kargo
 ```
 
-### 3. Etkileşimli Görsel Web Arayüzünü Başlatın
+### 3. Felsefi Senaryoları Çalıştırma (`scenario`)
+```bash
+# 1. Atalet vs Sa'y
+python -m kure_i_arz.cli scenario atalet
+
+# 2. Kesb vs Halk Enerji Oranı
+python -m kure_i_arz.cli scenario kargo
+
+# 3. Üç Yol Mukayesesi
+python -m kure_i_arz.cli scenario uc-yol
+
+# 4. İnfak, Şükür ve Bereket Deneyi
+python -m kure_i_arz.cli scenario infak
+
+# 5. Karl Friston Active Inference Analizi
+python -m kure_i_arz.cli scenario active-inference
+```
+
+### 4. 5 Büyük Arketip Turnuvası (`benchmark`)
+5 arketipi (Zeyd, Amr, Salih, Karun, Şakir) kıyasıya yarıştırıp en yüksek varoluşsal denge skorunu belirleyin:
+```bash
+python -m kure_i_arz.cli benchmark --steps 50
+```
+
+### 5. Simülasyon Verisini JSON Olarak Dışa Aktarma (`export`)
+```bash
+python -m kure_i_arz.cli export --steps 100 --output simulasyon_raporu.json
+```
+
+### 6. Etkileşimli Görsel Web Dashboard Sunucusunu Başlatma (`web`)
 ```bash
 python -m kure_i_arz.cli web --port 8080
 ```
-veya doğrudan tarayıcınızda [`web/index.html`](web/index.html) dosyasını çift tıklayarak açabilirsiniz!
+*(Tarayıcınız otomatik olarak açılacaktır. İsterseniz `--no-browser` bayrağı ile tarayıcı açılışını kapatabilirsiniz.)*
 
 ---
 
-## 🌐 Görsel Simülasyon Paneli (Web UI Özellikleri)
+## 🌐 Etkileşimli Görsel Web Paneli (Canvas Engine)
 
-`web/index.html` üzerinden çalışan modern HTML5 Canvas arayüzü:
-- **Kozmik Katman:** Gökte parıldayan Sâni-i Zülcelâl nuru, yağmur kargo filosu ve güneş enerjisi parçacıkları.
-- **Küre-i Arz Ofisi İstasyonları:**
-  - 🌾 *Tarla:* Rüzgarda sallanan buğday başakları ve tohum ekimi.
-  - 📦 *Ambar:* Hasat edilen erzakın lojistik deposu.
-  - ✨ *Elek:* Saman ve çöpün elenip buğdayın saflaştırılması.
-  - ⚙️ *Yel Değirmeni:* Dönen kanatlarla buğdayın una dönüştürülmesi.
-  - 🔥 *Fırın:* Ateş alevleriyle ekmeğin pişirilmesi.
-  - 🍞 *Sofra:* Tüketim, yaşamsal yenilenme ve Rezzak'a şükür.
-- **Canlı Telemetri Göstergeleri:** Canlılık, Atalet Azabı, Meşguliyet Neşesi, Kaygı, Sekine ve Active Inference Serbest Enerjisi ($F$).
-- **Kesb (%0.1) vs Halk (%99.9) Canlı Oran Çubuğu.**
-- **Hikmet ve Olay Akışı:** Said Nursi, Mevlana, İbn Haldun, İbn Arabi ve Yunus Emre vecizeleriyle entegre canlı log.
-- **Çift Dil Desteği:** Tek tıkla Türkçe / İngilizce geçişi.
+Web paneli ([`web/index.html`](web/index.html)), tarayıcıda doğrudan çalışan etkileyici bir HTML5 Canvas fizik ve parçacık motoruna sahiptir:
 
----
-
-## 🧪 Testler ve Kalite Kontrol
-
-Tüm ontoloji, simülasyon motoru ve senaryolar kapsamlı birim testlerle doğrulanmıştır:
-
-```bash
-python -m pytest
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                        HÜKÜMET-İ EZELİYE                               │
+│            [ GÜNEŞ FÜZYONU ]           [ BULUT KARGO FİLOSU ]          │
+│                   │                               │                    │
+│                   ▼                               ▼                    │
+│   ~~~~~~~~~~~~~~~~~~~~ ESBAB & MEVSİMLER PERDESİ ~~~~~~~~~~~~~~~~~~~~  │
+│                                                                        │
+│   [ 🌾 TARLA ]   [ 📦 AMBAR ]   [ ⚙️ DEĞİRMEN ]   [ 🔥 FIRIN ]  [ 🍞 SOFRA ]
+│    Buğday Başak   Saman Elek      Kinetik Taş      Taze Ekmek    Şükür Meclisi
+│                                                                        │
+│   👤 Salih (İtidal)   👤 Şakir (İnfak)   👤 Karun (İstif)   👤 Zeyd (Atıl)
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
-Çıktı:
-```text
-tests/test_ontology.py ....                                              [ 36%]
-tests/test_scenarios.py ...                                              [ 63%]
-tests/test_simulation.py ....                                            [100%]
-============================== 11 passed in 0.19s ==============================
-```
+### Öne Çıkan Arayüz Özellikleri:
+- **Kozmik Işıma ve Parçacık Sistemi:** Güneş fotonları, yağmur damlaları ve mevsim geçişleri eşzamanlı render edilir.
+- **Canlı Çalışan Makineler:** Rüzgar şiddetine göre dönen yel değirmeni ve alevleri titreşen ekmek fırını animasyonu.
+- **5 Arketip Canlı Geçişi:** Tek tıkla Salih, Şakir, Karun, Zeyd, Amr veya 5'li karşılaştırma moduna geçebilme.
+- **Kapsamlı Telemetri Barları:** Canlılık, Atalet Azabı, Meşguliyet Neşesi, Stres/Kaygı, Sekine ve Friston Serbest Enerjisi ($F$).
+- **İnfak Havuzu & İsraf Sayaçları:** Toplumun dayanışma sandığı ve çürüyen israf miktarı anlık izlenir.
+- **Hikmet & Vecize Akışı:** Said Nursi, Mevlana, İbn Haldun, İbn Arabi ve Yunus Emre sözleriyle bezeli canlı olay günlüğü.
+- **Tam Çift Dilli Altyapı:** Tek tuşla Türkçe (TR) ve İngilizce (EN) geçişi.
 
 ---
 
-## 📂 Proje Yapısı
+## 📂 Proje Dizin Yapısı & Modüler Mimari
 
 ```
 kure-i-arz-ofisi/
-├── kure_i_arz/                  # Python Simülasyon Çekirdeği
-│   ├── ontology/                # Ontolojik model bileşenleri
-│   │   ├── hukumet.py           # Rezzak / Sâni-i Zülcelâl & Kozmik Kaynak
-│   │   ├── esbab.py             # Sebepler perdesi & Mevsimler
-│   │   ├── ofis.py              # Küre-i Arz Ofisi: Ambar, Değirmen, Fırın
-│   │   ├── asker.py             # İnsan / Edge Agent: Bilişsel durum ve 6 aşama
-│   │   └── archetypes.py        # Atalet, Hırs ve İtidal stratejileri
-│   ├── simulation/              # Simülasyon motoru ve analiz
-│   │   ├── engine.py            # Zaman adımı yöneticisi & olay kaydedici
-│   │   ├── metrics.py           # Atalet entropisi, huzur ve kesb/halk oranı
-│   │   └── active_inference.py  # Serbest enerji prensibi hesaplayıcısı
-│   ├── scenarios/               # Bilimsel/felsefi deneyler
-│   │   ├── atalet_vs_say.py     # Deney 1: Atalet azabı vs Sa'y hayatı
-│   │   ├── kargo_ve_kesb.py     # Deney 2: Kesb-i kul vs Halk-ı Hak
-│   │   └── uc_yol_mukayesesi.py # Deney 3: 3 Arketip turnuvası
-│   └── cli.py                   # Konsol arayüzü ve yerel web sunucu
-├── web/                         # Etkileşimli Görsel Arayüz
-│   ├── index.html               # Tailwind CSS & Canvas arayüzü
-│   ├── app.js                   # Simülasyon görselleştirme ve parçacık motoru
-│   └── style.css                # Kozmik ve nebevi tema stilleri
-├── tests/                       # Pytest birim testleri
-│   ├── test_ontology.py
-│   ├── test_simulation.py
-│   └── test_scenarios.py
-├── pyproject.toml               # Python paket yapılandırması
-├── requirements.txt             # Gereksinimler
-├── LICENSE                      # MIT Lisansı
-└── README.md                    # Kapsamlı Dokümantasyon
+├── kure_i_arz/                       # Python Simülasyon Çekirdeği
+│   ├── ontology/                     # Felsefi ve Ontolojik Varlık Modelleri
+│   │   ├── __init__.py
+│   │   ├── hukumet.py                # Rezzak-ı Kerim, Kozmik Kaynak, Rezzakiyet Kotası
+│   │   ├── esbab.py                  # Sebepler Perdesi, Termodinamik Mevsimler
+│   │   ├── ofis.py                   # Küre-i Arz Ofisi: Tarla, Ambar, Değirmen, Fırın, İnfak
+│   │   ├── asker.py                  # İnsan/Ajan: Bilişsel durum, eylem döngüsü, infak
+│   │   └── archetypes.py             # 5 Temel Arketip (Zeyd, Amr, Salih, Karun, Şakir)
+│   ├── simulation/                   # Simülasyon ve Hesaplamalı Modeller
+│   │   ├── __init__.py
+│   │   ├── engine.py                 # Zaman adımı orkestrasyon motoru & olay kaydedici
+│   │   ├── metrics.py                # Atalet entropisi, Sekine, Gini, Bereket, İsraf metrikleri
+│   │   └── active_inference.py       # Karl Friston Varyasyonel Serbest Enerji hesaplayıcısı
+│   ├── scenarios/                    # Felsefi ve Bilimsel Laboratuvar Deneyleri
+│   │   ├── __init__.py
+│   │   ├── atalet_vs_say.py          # Deney 1: Atalet azabı vs. Sa'y hayatı
+│   │   ├── kargo_ve_kesb.py          # Deney 2: Kesb-i kul (%0.1) vs. Halk-ı Hak (%99.9)
+│   │   ├── uc_yol_mukayesesi.py      # Deney 3: Üç felsefi yol turnuvası
+│   │   ├── infak_ve_bereket.py       # Deney 4: İnfak ve bereket vs. İstifçilik ve israf
+│   │   └── aktif_inference_analizi.py# Deney 5: Bilişsel sibernetik & Markov blanket deneyi
+│   └── cli.py                        # Komut Satırı Arayüzü (CLI & Web Sunucusu)
+├── web/                              # Etkileşimli Görsel Web Arayüzü
+│   ├── index.html                    # Tailwind CSS, cam paneller ve modern dashboard
+│   ├── app.js                        # HTML5 Canvas parçacık motoru, animasyonlar & telemetri
+│   └── style.css                     # Kozmik karanlık tema, nebevi tipografi ve efektler
+├── tests/                            # Otomatik Kalite Güvence ve Test Paketi
+│   ├── test_ontology.py              # Ontoloji birim testleri (Hükümet, Esbab, Ofis, Asker)
+│   ├── test_simulation.py            # Motor, metrikler ve Active Inference testleri
+│   └── test_scenarios.py             # 5 felsefi senaryonun entegrasyon testleri
+├── pyproject.toml                    # Modern Python paket yapılandırması
+├── requirements.txt                  # Geliştirme gereksinimleri (pytest)
+├── index.html                        # Kök dizinden web arayüzüne yönlendirici
+├── LICENSE                           # MIT Lisansı
+└── README.md                         # Kapsamlı Dokümantasyon ve Araştırma Raporu
 ```
+
+---
+
+## 🔬 Testler ve Kalite Kontrol
+
+Proje, yüksek kod kalitesi ve felsefi tutarlılık için **16 birim ve entegrasyon testi** ile korunmaktadır:
+
+```bash
+python -m pytest -v
+```
+
+### Test Kapsamı Raporu:
+```text
+tests/test_ontology.py::test_hukumet_enerji_ve_garanti PASSED            [  6%]
+tests/test_ontology.py::test_esbab_mevsim_gecisleri PASSED               [ 12%]
+tests/test_ontology.py::test_kure_ofisi_lojistik_hattı PASSED            [ 18%]
+tests/test_ontology.py::test_asker_arketipleri PASSED                    [ 25%]
+tests/test_ontology.py::test_infak_ve_istifci_arketipleri PASSED         [ 31%]
+tests/test_ontology.py::test_ofis_infak_ve_israf_mekanizmasi PASSED      [ 37%]
+tests/test_scenarios.py::test_senaryo_atalet_vs_say PASSED               [ 43%]
+tests/test_scenarios.py::test_senaryo_kargo_ve_kesb PASSED               [ 50%]
+tests/test_scenarios.py::test_senaryo_uc_yol_mukayesesi PASSED           [ 56%]
+tests/test_scenarios.py::test_senaryo_infak_ve_bereket PASSED            [ 62%]
+tests/test_scenarios.py::test_senaryo_aktif_inference PASSED             [ 68%]
+tests/test_simulation.py::test_motor_adim_ilerletme PASSED               [ 75%]
+tests/test_simulation.py::test_motor_calistir_ve_ozet PASSED             [ 81%]
+tests/test_simulation.py::test_ontolojik_metrikler PASSED                [ 87%]
+tests/test_simulation.py::test_aktif_inference_modeli PASSED             [ 93%]
+tests/test_simulation.py::test_yeni_sosyal_metrikler PASSED              [100%]
+============================== 16 passed in 0.27s ==============================
+```
+
+---
+
+## 📚 Felsefi ve Akademik Kaynakça
+
+Bu simülasyon aşağıdaki klasik tefekkür şaheserleri ve çağdaş bilimsel literatürün sentezidir:
+
+1. **Bediüzzaman Said Nursi:**
+   - *Mesnevi-i Nuriye* (Hubab Risalesi, s. 224 — Asker, Ofis ve Erzak Teoremi)
+   - *Sözler* (10. Söz — Haşir Risalesi; 24. Söz — Kâinattaki Rızık ve Hikmet Düzeni)
+   - *Mektubat* (Atalet ve Sa'y Hakikati, "Atalet mevt-i müteharriktir")
+   - *Lem'alar* (19. Lem'a — İktisat ve Kanaat Risalesi)
+2. **Karl Friston:**
+   - *The Free-Energy Principle: A Unified Brain Theory?* Nature Reviews Neuroscience, 2010.
+   - *Active Inference and Epistemic Value.* Cognitive Neuroscience, 2015.
+3. **İbn Haldun:**
+   - *Mukaddime* (Umran İktisadı, Sa'y ve İnsani Meşguliyetin Zorunluluğu).
+4. **İmam el-Gazâlî:**
+   - *İhyâu Ulûmi'd-Dîn* (Kitâbu't-Tevekkül ve'l-İktisâb — Çalışma ile Tevekkülün Bütünlüğü).
+5. **Mevlânâ Celâleddîn-i Rûmî:**
+   - *Mesnevî-i Mânevî* (1. Cilt — Aslan ve Tevekkül Eden Hayvanlar Kıssası).
+6. **Muhyiddin İbnü'l-Arabî:**
+   - *el-Fütûhâtü'l-Mekkiyye* (Esbab ve Müsebbib Dengesi).
+7. **Erwin Schrödinger:**
+   - *What is Life?* Cambridge University Press, 1944 (Negatif Entropi ve Biyolojik Düzen).
 
 ---
 
 ## 📜 Lisans
 
-Bu proje **MIT Lisansı** ve evrensel **Sünnetullah** prensipleri çerçevesinde açık kaynaklı olarak sunulmuştur.
+Bu proje **MIT Lisansı** altında özgürce sunulmuştur. Kodları inceleyebilir, akademik çalışmalarınızda kaynak gösterebilir, kendi araştırmalarınızda veya eğitimlerinizde geliştirebilirsiniz.
 
-> *"Aşk ile yürüyen sırtında dünyayı taşır. Aşksız yürüyen beden diye bir ceset taşır."*  
+> *"Aşk ile yürüyen sırtında dünyayı taşır; aşksız yürüyen beden diye bir ceset taşır."*  
 > — **Yunus Emre**
+
+> *"Çalışmak, Hakk'ın takdirine karşı durmak değil; o takdirin bereket kilidini çeviren anahtardır."*  
+> — **Mevlânâ Celâleddîn-i Rûmî**

@@ -51,3 +51,25 @@ def test_aktif_inference_modeli():
     fe_tembel = durum_atalet.variational_free_energy
     
     assert fe_tembel > fe_aktif
+
+
+def test_yeni_sosyal_metrikler():
+    # Bereket indeksi
+    b_rapor = OntolojikMetrikler.bereket_ve_infak_indeksi(toplam_infak=50.0, toplam_tuketilen=100.0)
+    assert b_rapor["bereket_carpani"] > 1.0
+    assert b_rapor["toplumsal_sekine"] > 0
+
+    # Gini katsayısı
+    esit_gini = OntolojikMetrikler.gini_esitsizlik_katsayisi([10.0, 10.0, 10.0])
+    assert esit_gini == 0.0
+
+    kutuplu_gini = OntolojikMetrikler.gini_esitsizlik_katsayisi([0.0, 0.0, 100.0])
+    assert kutuplu_gini > 0.5
+
+    # Varoluş kalite skoru
+    v_skor = OntolojikMetrikler.varolus_kalite_skoru(canlilik=95.0, huzur=95.0, free_energy=0.5, atalet_azabi=0.0)
+    assert v_skor > 85.0
+
+    # Telef ve israf oranı
+    telef_orani = OntolojikMetrikler.telef_ve_israf_orani(israf_miktari=15.0, toplam_islenen=85.0)
+    assert telef_orani == 15.0

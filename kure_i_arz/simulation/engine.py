@@ -26,9 +26,12 @@ class ZamanAdimiKaydi:
     sicaklik: float
     tarla_rezervi: float
     sofra_ekmek: float
+    infak_havuzu: float
+    toplam_israf_telef: float
     asker_raporlari: List[Dict[str, Any]]
     kesb_vs_halk: Dict[str, float]
     aktif_inference: Dict[str, Any]
+    toplumsal_metrikler: Dict[str, Any]
     olay_notlari: List[str]
 
 
@@ -107,10 +110,31 @@ class KureSimulasyonMotoru:
 
         self.toplam_kesb += adimlik_kesb
 
-        # 4. Ontolojik analiz: Kesb vs Halk oranı
+        # 4. Ofis seviyesinde entropik bozulma ve israf kontrolü
+        adimlik_ziyan = self.ofis.entropik_bozulma_adimi()
+        if adimlik_ziyan > 0.05:
+            olay_notlari.append(f"[İsraf & Zeval Uyarısı] Bekleyen erzakta {adimlik_ziyan:.1f} birim bayatlama ve ziyan tespit edildi.")
+
+        # 5. Toplumsal metrikler: İnfak bereketi ve Gini eşitsizlik analizi
+        toplam_infak = sum(a.durum.infak_edilen_ekmek for a in self.askerler)
+        toplam_tuketim = sum(a.durum.tuketilen_ekmek for a in self.askerler)
+        bereket_raporu = OntolojikMetrikler.bereket_ve_infak_indeksi(toplam_infak, toplam_tuketim)
+        gini_skoru = OntolojikMetrikler.gini_esitsizlik_katsayisi([a.durum.tuketilen_ekmek for a in self.askerler])
+
+        # Bereket çarpanı Hükümet'in cömertliğine pozitif yansır
+        self.hukumet.cömertlik_katsayisi = min(2.0, 1.0 + (bereket_raporu["bereket_carpani"] - 1.0) * 0.5)
+
+        # 6. Ontolojik analiz: Kesb vs Halk oranı
         kesb_vs_halk = OntolojikMetrikler.kesb_vs_halk_analizi(
             self.toplam_kesb, self.hukumet.toplam_halk_edilen_enerji
         )
+
+        toplumsal_analiz = {
+            "bereket": bereket_raporu,
+            "gini_esitsizlik": gini_skoru,
+            "toplam_infak": round(toplam_infak, 1),
+            "toplam_israf": round(self.ofis.lojistik.toplam_israf_telef, 1),
+        }
 
         kayit = ZamanAdimiKaydi(
             adim=self.adim,
@@ -118,9 +142,12 @@ class KureSimulasyonMotoru:
             sicaklik=dogal_dongu.sicaklik,
             tarla_rezervi=self.ofis.lojistik.tarla_rezervi,
             sofra_ekmek=self.ofis.lojistik.sofra_ekmek,
+            infak_havuzu=self.ofis.lojistik.infak_havuzu,
+            toplam_israf_telef=self.ofis.lojistik.toplam_israf_telef,
             asker_raporlari=asker_raporlari,
             kesb_vs_halk=kesb_vs_halk,
             aktif_inference=ai_raporlari,
+            toplumsal_metrikler=toplumsal_analiz,
             olay_notlari=olay_notlari,
         )
 

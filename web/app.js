@@ -11,9 +11,11 @@ const I18N = {
     sourceQuote: "Bediüzzaman Said Nursi — Mesnevi-i Nuriye (S. 224)",
     strategyLabel: "Felsefi Yaklaşım / Arketip",
     stratItidal: "İtidal & Sünnetullah (Dengeli Sa'y)",
+    stratSakir: "İnfak, Şükür & Fütüvvet (Şakir)",
+    stratKarun: "İstifçilik & Tekasür (Karun)",
     stratAtalet: "Atalet & Cebriye (Tembel Tevekkül)",
     stratHirs: "Hırs & Şirk-i Esbab (Aşırı Kaygı)",
-    stratCompare: "3 Arketip Eşzamanlı Mukayese",
+    stratCompare: "5 Arketip Eşzamanlı Mukayese",
     controlsTitle: "Zaman ve Akış Kontrolü",
     play: "Başlat",
     pause: "Durdur",
@@ -54,9 +56,11 @@ const I18N = {
     sourceQuote: "Bediuzzaman Said Nursi — Mesnevi-i Nuriye (p. 224)",
     strategyLabel: "Philosophical Mode / Archetype",
     stratItidal: "Equilibrium & Divine Law (True Sa'y)",
+    stratSakir: "Generosity, Gratitude & Altruism (Shakir)",
+    stratKarun: "Hoarding & Greed (Qarun)",
     stratAtalet: "Fatalistic Idleness (Torment of Inaction)",
     stratHirs: "Hyper-Ambition (Materialist Anxiety)",
-    stratCompare: "3-Way Comparative Tournament",
+    stratCompare: "5-Way Comparative Tournament",
     controlsTitle: "Flow & Temporal Controls",
     play: "Play",
     pause: "Pause",
@@ -159,6 +163,8 @@ class KureCanvasSimulation {
     this.unFlour = 15.0;
     this.firinBread = 12.0;
     this.consumedBread = 5.0;
+    this.infakHavuzu = 0.0;
+    this.toplamIsraf = 0.0;
 
     // Agents
     this.agents = this.createAgents();
@@ -202,6 +208,38 @@ class KureCanvasSimulation {
         targetStation: "tarla"
       },
       {
+        id: "sakir",
+        name: "Şakir (İnfak & Şükür)",
+        color: "#14b8a6",
+        stage: "tuketim_ve_sukur",
+        x: 150,
+        y: 0,
+        vitality: 95.0,
+        idleness: 0.0,
+        laborJoy: 80.0,
+        anxiety: 2.0,
+        serenity: 98.0,
+        freeEnergy: 0.7,
+        totalWork: 50.0,
+        targetStation: "sofra"
+      },
+      {
+        id: "karun",
+        name: "Karun (İstifçi / Tekasür)",
+        color: "#f59e0b",
+        stage: "tasima",
+        x: 180,
+        y: 0,
+        vitality: 75.0,
+        idleness: 0.0,
+        laborJoy: 25.0,
+        anxiety: 85.0,
+        serenity: 15.0,
+        freeEnergy: 3.4,
+        totalWork: 90.0,
+        targetStation: "ambar"
+      },
+      {
         id: "atalet",
         name: "Zeyd (Atalet / Cebriye)",
         color: "#6b7280",
@@ -222,7 +260,7 @@ class KureCanvasSimulation {
         name: "Amr (Hırs / Mutezile)",
         color: "#ef4444",
         stage: "ogutme",
-        x: 200,
+        x: 220,
         y: 0,
         vitality: 70.0,
         idleness: 0.0,
@@ -326,11 +364,60 @@ class KureCanvasSimulation {
         agent.serenity = Math.max(0, 100 - (agent.idleness + agent.anxiety) / 1.5);
         agent.freeEnergy = Math.min(8.0, agent.freeEnergy + 0.15);
 
-        // Consume if ready
+        // Consume if ready from table or solidarity fund
         if (this.firinBread >= 0.5) {
           this.firinBread -= 0.5;
           agent.vitality = Math.min(100, agent.vitality + 1.0);
+        } else if (this.infakHavuzu >= 0.5) {
+          this.infakHavuzu -= 0.5;
+          agent.vitality = Math.min(100, agent.vitality + 1.0);
         }
+      } else if (agent.id === "sakir") {
+        // Altruism & Gratitude: works balanced, donates surplus
+        agent.totalWork += 4.0;
+        this.toplamKesb += 4.0;
+        agent.idleness = 0;
+        agent.anxiety = Math.max(0, agent.anxiety - 3.0);
+        agent.laborJoy = Math.min(100, agent.laborJoy + 3.0);
+        agent.serenity = Math.min(100, agent.serenity + 2.0);
+        agent.freeEnergy = Math.max(0.3, agent.freeEnergy - 0.08);
+
+        // Pipeline and infak
+        if (this.tarlaWheat > 10) {
+          const harvested = Math.min(this.tarlaWheat, 6.0);
+          this.tarlaWheat -= harvested;
+          this.firinBread += harvested * 0.8;
+          // Donate surplus to charity
+          const donation = 1.5;
+          this.firinBread = Math.max(0, this.firinBread - donation);
+          this.infakHavuzu += donation;
+          // Divine blessing bonus
+          this.toplamHalk += 25.0;
+        }
+        agent.stage = "tuketim_ve_sukur";
+        agent.targetStation = "sofra";
+      } else if (agent.id === "karun") {
+        // Hoarding & Greed: piles up without giving; food rots
+        agent.totalWork += 6.5;
+        this.toplamKesb += 6.5;
+        agent.idleness = 0;
+        agent.anxiety = Math.min(100, agent.anxiety + 4.0);
+        agent.laborJoy = Math.max(5, agent.laborJoy - 2.0);
+        agent.serenity = Math.max(0, agent.serenity - 3.0);
+        agent.freeEnergy = Math.min(6.5, agent.freeEnergy + 0.12);
+
+        // Heavy hoarding
+        const harvested = Math.min(this.tarlaWheat, 10.0);
+        this.tarlaWheat -= harvested;
+        this.ambarHam += harvested;
+        // Spoilage / waste penalty
+        if (this.ambarHam > 30.0) {
+          const waste = (this.ambarHam - 30.0) * 0.1;
+          this.ambarHam -= waste;
+          this.toplamIsraf += waste;
+        }
+        agent.stage = "tasima";
+        agent.targetStation = "ambar";
       } else if (agent.id === "hirs") {
         // Hyper-greed: works furiously, believes he creates the food
         agent.totalWork += 8.0;
@@ -791,6 +878,12 @@ class KureCanvasSimulation {
     // Free energy
     document.getElementById("val-free-energy").textContent = active.freeEnergy.toFixed(2);
     document.getElementById("val-stage").textContent = I18N[currentLang].stages[active.stage] || active.stage;
+
+    // Infak & Waste UI indicators
+    const elInfak = document.getElementById("val-infak");
+    if (elInfak) elInfak.textContent = this.infakHavuzu.toFixed(1);
+    const elIsraf = document.getElementById("val-israf");
+    if (elIsraf) elIsraf.textContent = this.toplamIsraf.toFixed(1);
 
     // Kesb vs Halk Balance
     const totalE = Math.max(1, this.toplamHalk + this.toplamKesb);

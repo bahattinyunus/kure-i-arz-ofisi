@@ -76,3 +76,41 @@ def test_asker_arketipleri():
     
     asker = AskerAgent("Test Ali", s_itidal)
     assert asker.durum.canlilik == 80.0
+
+
+def test_infak_ve_istifci_arketipleri():
+    s_karun = FelsefiStrateji.istifci_karun()
+    s_sakir = FelsefiStrateji.infak_ve_sukr()
+
+    assert s_karun.tip == StratejiTipi.ISTIFCI_KARUN
+    assert s_sakir.tip == StratejiTipi.INFAK_VE_SUKR
+    assert s_sakir.infak_orani > 0.3
+    assert s_karun.infak_orani == 0.0
+
+    ofis = KureIArzOfisi(baslangic_rezervi=300.0)
+    asker_sakir = AskerAgent("Şakir", s_sakir)
+    notu = asker_sakir.adim_at(ofis, degirmen_verimi=1.0, toprak_kalitesi=1.0)
+    assert asker_sakir.durum.huzur_skoru > 0
+    assert asker_sakir.durum.atalet_azabi == 0.0
+
+
+def test_ofis_infak_ve_israf_mekanizmasi():
+    ofis = KureIArzOfisi(baslangic_rezervi=100.0)
+    ofis.lojistik.sofra_ekmek = 30.0
+    
+    # İnfak et
+    infak = ofis.infak_et(10.0)
+    assert infak == 10.0
+    assert ofis.lojistik.sofra_ekmek == 20.0
+    assert ofis.lojistik.infak_havuzu == 10.0
+
+    # Havuzdan tüket
+    alinan = ofis.infak_havuzundan_tuket(4.0)
+    assert alinan == 4.0
+    assert ofis.lojistik.infak_havuzu == 6.0
+
+    # Aşırı istifçilikte entropik bozulma
+    ofis.lojistik.sofra_ekmek = 80.0
+    ziyan = ofis.entropik_bozulma_adimi(curume_orani=0.05)
+    assert ziyan > 0
+    assert ofis.lojistik.toplam_israf_telef > 0

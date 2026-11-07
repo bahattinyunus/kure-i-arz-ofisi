@@ -68,17 +68,18 @@ class Hukumet:
         self.garanti_edilen_riztan_kalan = max(0.0, self.garanti_edilen_riztan_kalan - tahsisat)
         return tahsisat
 
-    def halk_et(self, tohum_sayisi: int, toprak_kalitesi: float) -> float:
+    def halk_et(self, tohum_sayisi: int, toprak_kalitesi: float, sukur_bereketi: float = 1.0) -> float:
         """
         Kesb-i Kul vs Halk-ı Hak ayrımı:
         İnsan sadece tohumu toprağa atar (Kesb).
         Tohumun içindeki DNA'yı çalıştıran, başak haline getiren Hükümet'tir (Halk).
         1 tohumdan 100 ila 700 dane yaratılır (Bakara, 261).
+        Şükür ve infak bereketi hasılatı daha da artırır (İbrahim, 7).
         """
         if tohum_sayisi <= 0:
             return 0.0
 
-        bereket_carpani = 70.0 * self.kozmik_kaynak.toprak_bereketi * toprak_kalitesi
+        bereket_carpani = 70.0 * self.kozmik_kaynak.toprak_bereketi * toprak_kalitesi * sukur_bereketi
         hasil_olan_bugday = tohum_sayisi * bereket_carpani
         self.toplam_halk_edilen_enerji += hasil_olan_bugday
         return hasil_olan_bugday

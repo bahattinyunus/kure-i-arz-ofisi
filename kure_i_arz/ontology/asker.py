@@ -29,6 +29,7 @@ class GorevAsamasi(Enum):
     OGUTME = "ogutme"
     PISIRME = "pisirme"
     TUKETIM_VE_SUKUR = "tuketim_ve_sukur"
+    INFAK_VE_PAYLASIM = "infak_ve_paylasim"
 
 
 @dataclass
@@ -40,6 +41,7 @@ class AskerDurumu:
     huzur_skoru: float = 70.0           # [0 - 100] Tevekkül kaynaklı sekine
     toplam_kesb: float = 0.0            # Yapılan toplam faydalı iş
     tuketilen_ekmek: float = 0.0
+    infak_edilen_ekmek: float = 0.0     # Başkalarıyla paylaşılan erzak miktarı
 
 
 class AskerAgent:
@@ -64,6 +66,10 @@ class AskerAgent:
             return self._eylem_atalet(ofis)
         elif self.strateji.tip == StratejiTipi.HIRS_MUTEZILE:
             return self._eylem_hirs(ofis, degirmen_verimi, toprak_kalitesi)
+        elif self.strateji.tip == StratejiTipi.ISTIFCI_KARUN:
+            return self._eylem_istifci(ofis, degirmen_verimi, toprak_kalitesi)
+        elif self.strateji.tip == StratejiTipi.INFAK_VE_SUKR:
+            return self._eylem_infak(ofis, degirmen_verimi, toprak_kalitesi)
         else:
             return self._eylem_itidal(ofis, degirmen_verimi, toprak_kalitesi)
 
@@ -81,8 +87,15 @@ class AskerAgent:
         self.durum.kaygi_seviyesi = min(100.0, self.durum.kaygi_seviyesi + 4.0)
         self.durum.huzur_skoru = max(0.0, 100.0 - (self.durum.atalet_azabi + self.durum.kaygi_seviyesi) / 2)
 
-        # Eğer hazır ekmek varsa şükürsüz yer, yoksa aç kalır
+        # Eğer hazır ekmek varsa şükürsüz yer, yoksa infak havuzuna bakar, yoksa aç kalır
         yenilen = ofis.sofradan_tuket(0.5)
+        if yenilen <= 0 and ofis.lojistik.infak_havuzu > 0:
+            yenilen = ofis.infak_havuzundan_tuket(0.5)
+            if yenilen > 0:
+                self.durum.canlilik = min(100.0, self.durum.canlilik + 2.0)
+                self.son_eylem_notu = "İnfak havuzundan sadaka yedi; hayatta kaldı ama tembellik azabı sürüyor."
+                return self.son_eylem_notu
+
         if yenilen > 0:
             self.durum.canlilik = min(100.0, self.durum.canlilik + 2.0)
             self.son_eylem_notu = "Hazır erzakı yedi ama can sıkıntısından bunaldı (Atalet azabı)."
@@ -172,6 +185,75 @@ class AskerAgent:
         self.son_eylem_notu = " ".join(notlar) if notlar else "Nizam içinde vazifesini icra etti."
         return self.son_eylem_notu
 
+    def _eylem_istifci(self, ofis: KureIArzOfisi, degirmen_verimi: float, toprak_kalitesi: float) -> str:
+        """
+        İstifçilik ve Tekasür (Karun) davranışı:
+        Rızkı sadece biriktirmek için hırsla toplar, asla paylaşmaz.
+        Sonuç: Ambarda yığılan mahsul çürür/israf olur, mülkiyet endişesi ve şüphe kaygıyı 100'e vurur.
+        """
+        self.durum.atalet_azabi = max(0.0, self.durum.atalet_azabi - 2.0)
+        toplanan = ofis.erzak_topla(25.0)
+        ofis.ambara_tasi(toplanan)
+        ofis.temizle_ve_ayikla(20.0)
+        ofis.degirmende_ogut(degirmen_verimi, 18.0)
+        pisen = ofis.firinda_pisir(15.0)
+        self.durum.toplam_kesb += 18.0
+
+        yenilen = ofis.sofradan_tuket(3.0)
+        self.durum.tuketilen_ekmek += yenilen
+
+        # Çürüme ve israf kanunu devreye girer
+        ziyan = ofis.entropik_bozulma_adimi(curume_orani=0.03)
+
+        # Mülk kaygısı ve hırs bedeli
+        self.durum.kaygi_seviyesi = min(100.0, self.durum.kaygi_seviyesi + 6.0)
+        self.durum.mesguliyet_nesesi = max(5.0, self.durum.mesguliyet_nesesi - 3.0)
+        self.durum.huzur_skoru = max(0.0, 100.0 - self.durum.kaygi_seviyesi - ziyan * 2.0)
+        self.durum.canlilik = max(15.0, self.durum.canlilik - 2.0)
+
+        self.guncel_asama = GorevAsamasi.PISIRME
+        self.son_eylem_notu = f"Ambara yığdı ({pisen:.1f} ekmek), kimseyle paylaşmadı. {ziyan:.1f} erzak telef oldu; mülk kaygısıyla kıvrandı."
+        return self.son_eylem_notu
+
+    def _eylem_infak(self, ofis: KureIArzOfisi, degirmen_verimi: float, toprak_kalitesi: float) -> str:
+        """
+        İnfak, Şükür ve Fütüvvet (Şakir) davranışı:
+        Rızkı emanet bilir. Kendi payını yer, fazlasını infak havuzuna bırakır.
+        Hükümet'in bereketi sayesinde huzuru ve canlılığı maksimize olur.
+        """
+        self.durum.atalet_azabi = 0.0
+        self.durum.kaygi_seviyesi = max(0.0, self.durum.kaygi_seviyesi - 5.0)
+        self.durum.mesguliyet_nesesi = min(100.0, self.durum.mesguliyet_nesesi + 6.0)
+
+        # Nizamlı üretim
+        if ofis.lojistik.tarla_rezervi < 80.0:
+            self.guncel_asama = GorevAsamasi.TOHUM_EKME
+            ofis.tarlaya_tohum_ek(6.0, 85.0 * toprak_kalitesi)
+            self.durum.toplam_kesb += 6.0
+        else:
+            alinan = ofis.erzak_topla(14.0)
+            ofis.ambara_tasi(alinan)
+            ofis.temizle_ve_ayikla(12.0)
+            ofis.degirmende_ogut(degirmen_verimi, 10.0)
+            ekmek = ofis.firinda_pisir(8.0)
+            self.durum.toplam_kesb += 10.0
+
+        # Kendi payı ve infak
+        yenilen = ofis.sofradan_tuket(1.5)
+        self.durum.tuketilen_ekmek += yenilen
+        
+        # Fazlasını infak et
+        infak = ofis.infak_et(2.5)
+        self.durum.infak_edilen_ekmek += infak
+
+        # Şükür ve infak bereketi ruhu ferahlatır
+        self.durum.canlilik = min(100.0, self.durum.canlilik + 4.0)
+        self.durum.huzur_skoru = min(100.0, self.durum.huzur_skoru + 5.0)
+
+        self.guncel_asama = GorevAsamasi.INFAK_VE_PAYLASIM
+        self.son_eylem_notu = f"Rızkını kazandı, şükretti ve {infak:.1f} ekmeği infak havuzuna bağışladı. Kalbine inşirah indi."
+        return self.son_eylem_notu
+
     def durum_raporu(self) -> Dict[str, Any]:
         return {
             "ad": self.ad,
@@ -184,5 +266,6 @@ class AskerAgent:
             "huzur_skoru": round(self.durum.huzur_skoru, 1),
             "toplam_kesb": round(self.durum.toplam_kesb, 1),
             "tuketilen_ekmek": round(self.durum.tuketilen_ekmek, 1),
+            "infak_edilen": round(self.durum.infak_edilen_ekmek, 1),
             "son_eylem": self.son_eylem_notu,
         }

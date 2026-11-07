@@ -44,6 +44,8 @@ class LojistikDurumu:
     firin_haznesi: float = 0.0           # Fırında pişen hamur
     sofra_ekmek: float = 0.0             # Hazır ekmek stoku
     toplam_tuketilen: float = 0.0        # Askere hayat ve neşe veren tüketim
+    infak_havuzu: float = 0.0            # Sosyal dayanışma ve infak sandığı
+    toplam_israf_telef: float = 0.0      # İsraf, bayatlama ve istifçilikten çürüyen miktar
 
 
 class KureIArzOfisi:
@@ -107,6 +109,44 @@ class KureIArzOfisi:
         self.lojistik.toplam_tuketilen += yenilen
         return yenilen
 
+    def infak_et(self, miktar: float) -> float:
+        """Askerin kendi hakkından kısıp infak havuzuna aktardığı rızık payı."""
+        verilen = min(self.lojistik.sofra_ekmek, miktar)
+        self.lojistik.sofra_ekmek -= verilen
+        self.lojistik.infak_havuzu += verilen
+        return verilen
+
+    def infak_havuzundan_tuket(self, talep_miktari: float) -> float:
+        """Aç, düşkün veya atalet krizindeki askerin sosyal yardımlaşma havuzundan beslenmesi."""
+        alinan = min(self.lojistik.infak_havuzu, talep_miktari)
+        self.lojistik.infak_havuzu -= alinan
+        self.lojistik.toplam_tuketilen += alinan
+        return alinan
+
+    def entropik_bozulma_adimi(self, curume_orani: float = 0.01) -> float:
+        """
+        İsraf ve Telef Kanunu:
+        Eğer erzak aşırı istiflenir ve dolaşıma sokulmazsa (tekasür ve istifçilik),
+        bayatlar, küflenir veya ziyan olur. İnfak ve dolaşım nimeti taze tutar.
+        """
+        ziyan = 0.0
+        # Sofra ekmeği 50 birimin üzerindeyse ve tüketilmiyorsa hızla bayatlar
+        if self.lojistik.sofra_ekmek > 50.0:
+            fazlalik = self.lojistik.sofra_ekmek - 50.0
+            bayatlayan = fazlalik * (curume_orani * 3.0)
+            self.lojistik.sofra_ekmek -= bayatlayan
+            ziyan += bayatlayan
+
+        # Ambarda aşırı bekleyen buğday böceklenme/çürüme payı
+        if self.lojistik.ambar_ham > 200.0:
+            fazla_ham = self.lojistik.ambar_ham - 200.0
+            curuyen = fazla_ham * curume_orani
+            self.lojistik.ambar_ham -= curuyen
+            ziyan += curuyen
+
+        self.lojistik.toplam_israf_telef += ziyan
+        return ziyan
+
     def toplam_stok(self) -> float:
         """Ofisteki tüm aşamalardaki toplam dönüştürülmüş gıda potansiyeli."""
         return (
@@ -114,7 +154,8 @@ class KureIArzOfisi:
             self.lojistik.ambar_ham +
             self.lojistik.degirmen_haznesi +
             self.lojistik.un_ambari +
-            self.lojistik.sofra_ekmek
+            self.lojistik.sofra_ekmek +
+            self.lojistik.infak_havuzu
         )
 
     def durum_raporu(self) -> Dict[str, Any]:
@@ -124,5 +165,7 @@ class KureIArzOfisi:
             "degirmen_haznesi": round(self.lojistik.degirmen_haznesi, 1),
             "un_ambari": round(self.lojistik.un_ambari, 1),
             "sofra_ekmek": round(self.lojistik.sofra_ekmek, 1),
+            "infak_havuzu": round(self.lojistik.infak_havuzu, 1),
+            "toplam_israf_telef": round(self.lojistik.toplam_israf_telef, 1),
             "toplam_tuketilen": round(self.lojistik.toplam_tuketilen, 1),
         }

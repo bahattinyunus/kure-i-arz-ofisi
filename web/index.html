@@ -102,9 +102,11 @@
             </label>
             <select id="select-strategy" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-amber-300 focus:outline-none focus:border-amber-500 font-medium">
               <option value="itidal" data-i18n="stratItidal">🛡️ İtidal & Sünnetullah (Dengeli Sa'y)</option>
+              <option value="sakir" data-i18n="stratSakir">🌾 İnfak, Şükür & Fütüvvet (Şakir)</option>
+              <option value="karun" data-i18n="stratKarun">📦 İstifçilik & Tekasür (Karun)</option>
               <option value="atalet" data-i18n="stratAtalet">💤 Atalet & Cebriye (Tembel Tevekkül)</option>
               <option value="hirs" data-i18n="stratHirs">⚡ Hırs & Şirk-i Esbab (Aşırı Kaygı)</option>
-              <option value="compare" data-i18n="stratCompare">👥 3 Arketip Eşzamanlı Mukayese</option>
+              <option value="compare" data-i18n="stratCompare">👥 5 Arketip Büyük Mukayese</option>
             </select>
           </div>
 
@@ -227,8 +229,12 @@
               <span class="text-slate-400 font-semibold" data-i18n="freeEnergyLabel">Variational Free Energy (F):</span>
               <strong id="val-free-energy" class="text-amber-300">1.20</strong>
             </div>
+            <div class="flex justify-between text-[11px] pt-1 border-t border-slate-800/80">
+              <span class="text-slate-400 font-semibold">İnfak Havuzu / İsraf:</span>
+              <span><strong id="val-infak" class="text-emerald-400">0.0</strong> / <strong id="val-israf" class="text-rose-400">0.0</strong></span>
+            </div>
             <p class="text-[10px] text-slate-400 italic">
-              Sa'y ve meşguliyet, serbest enerjiyi minimize ederek zihni depresif entropiden korur.
+              Sa'y ve infak serbest enerjiyi minimize edip bereketi artırır; istifçilik israf ve kaygı doğurur.
             </p>
           </div>
         </div>
@@ -249,34 +255,54 @@
     </div>
 
     <!-- ARCHETYPE REFERENCE CARDS -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-      <div class="glass-panel rounded-2xl p-5 border-t-2 border-t-emerald-500 space-y-2">
-        <div class="flex items-center space-x-2 text-emerald-400 font-bold text-sm">
+    <section class="grid grid-cols-1 md:grid-cols-5 gap-4 pt-4">
+      <div class="glass-panel rounded-2xl p-4 border-t-2 border-t-emerald-500 space-y-2">
+        <div class="flex items-center space-x-2 text-emerald-400 font-bold text-xs">
           <span>🛡️</span>
-          <h3>İtidal & Sünnetullah (Hakiki Sa'y)</h3>
+          <h3>İtidal & Sünnetullah</h3>
         </div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          Kesb kuldan, Halk Hak'tan. Tohumu atar, değirmeni döndürür; rızkı veren Rezzak'a tam tevekkül eder. Çalışmayı bir angarya değil, varoluşsal bir eğlence ve meşguliyet bilir.
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Kesb kuldan, Halk Hak'tan. Tohumu atar, değirmeni döndürür; rızkı veren Rezzak'a tam tevekkül eder.
         </p>
       </div>
 
-      <div class="glass-panel rounded-2xl p-5 border-t-2 border-t-slate-500 space-y-2">
-        <div class="flex items-center space-x-2 text-slate-400 font-bold text-sm">
+      <div class="glass-panel rounded-2xl p-4 border-t-2 border-t-teal-500 space-y-2">
+        <div class="flex items-center space-x-2 text-teal-400 font-bold text-xs">
+          <span>🌾</span>
+          <h3>İnfak & Şükür (Şakir)</h3>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Rızkı emanet bilir. İhtiyacını yer, fazlasını kardeşleriyle paylaşır. Bereket çarpanı zirvededir.
+        </p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 border-t-2 border-t-amber-500 space-y-2">
+        <div class="flex items-center space-x-2 text-amber-400 font-bold text-xs">
+          <span>📦</span>
+          <h3>İstifçi (Karun)</h3>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          "Bunu kendi gücümle kazandım" der. Ambara yığar, paylaşmaz. Erzakı çürür, mülk endişesiyle kıvranır.
+        </p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 border-t-2 border-t-slate-500 space-y-2">
+        <div class="flex items-center space-x-2 text-slate-400 font-bold text-xs">
           <span>💤</span>
-          <h3>Atalet & Cebriye (Tembel Tevekkül)</h3>
+          <h3>Atalet (Cebriye)</h3>
         </div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          "Hükümet nasıl olsa yarattı" diyerek sebepleri terk eder. Hazır ekmek olsa dahi can sıkıntısı, boşluk ve entropi azabıyla içten içe çürür (Mevt-i müteharrik).
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          "Hükümet nasıl olsa verir" diyerek yatar. Can sıkıntısı ve entropi azabıyla içten içe çürür (Mevt-i müteharrik).
         </p>
       </div>
 
-      <div class="glass-panel rounded-2xl p-5 border-t-2 border-t-rose-500 space-y-2">
-        <div class="flex items-center space-x-2 text-rose-400 font-bold text-sm">
+      <div class="glass-panel rounded-2xl p-4 border-t-2 border-t-rose-500 space-y-2">
+        <div class="flex items-center space-x-2 text-rose-400 font-bold text-xs">
           <span>⚡</span>
-          <h3>Hırs & Şirk-i Esbab (Mutezile)</h3>
+          <h3>Hırs (Mutezile)</h3>
         </div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          "Ben kazandım, ben yarattım" diyerek sebepleri ilahlaştırır. Tüm kâinatın rızık yükünü omuzlarına alır; çok üretse de açlık korkusu, kaygı ve tükenmişlikle harap olur.
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Kâinatın yükünü omzunda hisseder. Aşırı çalışır ama doyumsuzdur; açlık korkusu ve tükenmişlikle harap olur.
         </p>
       </div>
     </section>

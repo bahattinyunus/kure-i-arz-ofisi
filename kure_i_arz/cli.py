@@ -21,6 +21,11 @@ from .simulation.engine import KureSimulasyonMotoru
 from .scenarios.atalet_vs_say import senaryo_atalet_vs_say
 from .scenarios.kargo_ve_kesb import senaryo_kargo_ve_kesb
 from .scenarios.uc_yol_mukayesesi import senaryo_uc_yol_mukayesesi
+from .scenarios.infak_ve_bereket import senaryo_infak_ve_bereket
+from .scenarios.aktif_inference_analizi import senaryo_aktif_inference
+from .ontology.asker import AskerAgent
+from .ontology.archetypes import FelsefiStrateji
+from .simulation.metrics import OntolojikMetrikler
 
 
 BANNER = r"""
@@ -65,9 +70,60 @@ def cmd_scenario(args):
         senaryo_kargo_ve_kesb()
     elif secim in ["uc-yol", "arketipler", "karsilastirma"]:
         senaryo_uc_yol_mukayesesi()
+    elif secim in ["infak", "bereket", "infak-ve-bereket"]:
+        senaryo_infak_ve_bereket()
+    elif secim in ["active-inference", "inference", "friston", "serbest-enerji"]:
+        senaryo_aktif_inference()
     else:
         print(f"Bilinmeyen senaryo: {secim}")
-        print("Geçerli senaryolar: atalet, kargo, uc-yol")
+        print("Geçerli senaryolar: atalet, kargo, uc-yol, infak, active-inference")
+
+
+def cmd_benchmark(args):
+    """5 Temel Arketipin 50 Adımlık Büyük Ontolojik Karşılaştırma Turnuvası."""
+    print(BANNER)
+    adim_sayisi = args.steps
+    print(f">> 5 BÜYÜK FELSEFİ ARKETİP TURNUVASI BAŞLIYOR ({adim_sayisi} Adım)...")
+    
+    askerler = [
+        AskerAgent("1. Zeyd (Atalet)", FelsefiStrateji.atalet_cebriye()),
+        AskerAgent("2. Amr (Hırs)", FelsefiStrateji.hirs_mutezile()),
+        AskerAgent("3. Salih (İtidal)", FelsefiStrateji.itidal()),
+        AskerAgent("4. Karun (İstifçi)", FelsefiStrateji.istifci_karun()),
+        AskerAgent("5. Şakir (İnfak)", FelsefiStrateji.infak_ve_sukr()),
+    ]
+    motor = KureSimulasyonMotoru(askerler=askerler, baslangic_tarla=2000.0)
+    motor.calistir(adim_sayisi)
+
+    print("\n" + "=" * 95)
+    print(" 5 BÜYÜK FELSEFİ ARKETİP BİTİŞ SKORLARI & VAROLUŞ DERECELERİ")
+    print("=" * 95)
+    print(f"{'Arketip / İsim':<22} | {'Canlılık':<8} | {'Atalet Azabı':<12} | {'Kaygı':<7} | {'Huzur':<7} | {'Free Energy':<11} | {'Varoluş Skoru':<12}")
+    print("-" * 95)
+    
+    skor_tablosu = []
+    for a in motor.askerler:
+        fe = motor.aktif_inference_modelleri[a.ad].durum.variational_free_energy
+        v_skor = OntolojikMetrikler.varolus_kalite_skoru(a.durum.canlilik, a.durum.huzur_skoru, fe, a.durum.atalet_azabi)
+        skor_tablosu.append((a, fe, v_skor))
+
+    # Varoluş skoruna göre sırala
+    skor_tablosu.sort(key=lambda x: x[2], reverse=True)
+
+    for sira, (a, fe, v_skor) in enumerate(skor_tablosu, 1):
+        print(
+            f"{a.ad:<22} | "
+            f"{a.durum.canlilik:<8.1f} | "
+            f"{a.durum.atalet_azabi:<12.1f} | "
+            f"{a.durum.kaygi_seviyesi:<7.1f} | "
+            f"{a.durum.huzur_skoru:<7.1f} | "
+            f"{fe:<11.2f} | "
+            f"{v_skor:<12.1f}"
+        )
+    print("=" * 95)
+    print("Kazanan / En Yuksek Varolussal Denge:")
+    print(f"[*] {skor_tablosu[0][0].ad} (Skor: {skor_tablosu[0][2]})")
+    print("-" * 95)
 
 
 def cmd_export(args):
@@ -124,8 +180,12 @@ def main():
     # scenario komutu
     p_scen = subparsers.add_parser("scenario", help="Belirli bir ontolojik senaryoyu çalıştır")
     p_scen.add_argument(
-        "name", choices=["atalet", "kargo", "uc-yol"], help="Senaryo adı (atalet, kargo, uc-yol)"
+        "name", choices=["atalet", "kargo", "uc-yol", "infak", "active-inference"], help="Senaryo adı"
     )
+
+    # benchmark komutu
+    p_bench = subparsers.add_parser("benchmark", help="5 büyük arketipin karşılaştırmalı turnuvasını yürüt")
+    p_bench.add_argument("--steps", type=int, default=50, help="Turnuva adım sayısı (Varsayılan: 50)")
 
     # export komutu
     p_exp = subparsers.add_parser("export", help="Simülasyon verisini JSON olarak dışa aktar")
@@ -143,6 +203,8 @@ def main():
         cmd_run(args)
     elif args.command == "scenario":
         cmd_scenario(args)
+    elif args.command == "benchmark":
+        cmd_benchmark(args)
     elif args.command == "export":
         cmd_export(args)
     elif args.command == "web":

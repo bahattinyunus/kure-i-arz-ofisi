@@ -26,6 +26,8 @@ class StratejiTipi(Enum):
     ATALET_CEBRIYE = "atalet_cebriye"
     HIRS_MUTEZILE = "hirs_mutezile"
     ITIDAL_SAY_VE_TEVEKKUL = "itidal_say_ve_tevekkul"
+    ISTIFCI_KARUN = "istifci_karun"
+    INFAK_VE_SUKR = "infak_ve_sukr"
 
 
 @dataclass
@@ -37,6 +39,7 @@ class FelsefiStrateji:
     tevekkul_derecesi: float   # [0.0 - 1.0] Hükümete güven
     esbab_bagliligi: float     # [0.0 - 1.0] Sebepleri kutsama derecesi
     kaygi_egilimi: float       # [0.0 - 1.0] Varoluşsal endişe katsayısı
+    infak_orani: float = 0.0   # [0.0 - 1.0] Paylaşma ve diğerkamlık katsayısı
 
     @classmethod
     def atalet_cebriye(cls) -> "FelsefiStrateji":
@@ -48,6 +51,7 @@ class FelsefiStrateji:
             tevekkul_derecesi=0.95,
             esbab_bagliligi=0.05,
             kaygi_egilimi=0.85,  # Hareketsizlikten doğan içsel buhran ve adem azabı
+            infak_orani=0.0,
         )
 
     @classmethod
@@ -60,6 +64,7 @@ class FelsefiStrateji:
             tevekkul_derecesi=0.05,
             esbab_bagliligi=0.98,
             kaygi_egilimi=0.95,  # Kainatın tüm yükünü omzuna alma anksiyetesi
+            infak_orani=0.0,
         )
 
     @classmethod
@@ -72,4 +77,31 @@ class FelsefiStrateji:
             tevekkul_derecesi=0.90,
             esbab_bagliligi=0.50,
             kaygi_egilimi=0.10,  # Huzurlu, meşgul, dinç
+            infak_orani=0.15,
+        )
+
+    @classmethod
+    def istifci_karun(cls) -> "FelsefiStrateji":
+        return cls(
+            tip=StratejiTipi.ISTIFCI_KARUN,
+            ad="İstifçilik & Tekasür (Karun Paradigması)",
+            aciklama="Rızkı sadece kendi mülkü sanır; aşırı biriktirir, paylaşmaz. Erzakı çürür, yalnızlık ve kaygı tavan yapar.",
+            calisma_istegi=0.95,
+            tevekkul_derecesi=0.0,
+            esbab_bagliligi=1.0,
+            kaygi_egilimi=0.90,
+            infak_orani=0.0,
+        )
+
+    @classmethod
+    def infak_ve_sukr(cls) -> "FelsefiStrateji":
+        return cls(
+            tip=StratejiTipi.INFAK_VE_SUKR,
+            ad="İnfak, Şükür & Fütüvvet (Şakir Paradigması)",
+            aciklama="Rızkı emanet bilir. Kendi ihtiyacını karşılar, fazlasını diğer askerlerle paylaşır. Bereket ve sekinesi zirvededir.",
+            calisma_istegi=0.85,
+            tevekkul_derecesi=0.98,
+            esbab_bagliligi=0.40,
+            kaygi_egilimi=0.02,
+            infak_orani=0.40,
         )
