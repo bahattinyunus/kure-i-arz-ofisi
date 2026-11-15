@@ -1,5 +1,17 @@
 # Değişiklik Günlüğü
 
+## [1.2.0]
+
+### Eklenenler
+- Beş arketip için kısa ad kaydı (`atalet`, `hirs`, `itidal`, `karun`/`istifci`, `infak`/`sukr`) ve doğrulanan özel stratejiler.
+- Yeni parametrik strateji: emek, tevekkül, esbab, kaygı ve infak ile sürekli değişen davranış; atalet, tükenmişlik ve paylaşım dengesi. Mevcut preset davranışları korunur.
+- `montecarlo`: tekrarlanabilir çoklu tohum deneyleri, ortalama, örneklem standart sapması, min/maks ve normal yaklaşımla %95 güven aralığı; sıralı tablo ve JSON.
+- `sweep`: liste veya `başlangıç:bitiş:adım` ile duyarlılık analizi, ASCII çubuklar ve en iyi parametre değeri.
+- `run` ve `montecarlo` için `--archetypes`; `ozel:calisma_istegi=0.6,tevekkul_derecesi=0.9` biçiminde özel stratejiler.
+- `run`, `montecarlo` ve `report` için doğrulanan JSON deney yapılandırması (`--config`); açık CLI seçenekleri dosyadaki değerleri geçersiz kılar. Örnek: `examples/deney.json`.
+- `report`: parametreler, son durum/sıralama, Kesb/Halk, toplumsal metrikler ve Unicode zaman izleri içeren bağımsız Markdown raporu.
+- İstatistik, parametrik duyarlılık, preset regresyonu, yapılandırma, rapor ve CLI testleri.
+
 ## [1.1.0]
 
 ### Eklenenler

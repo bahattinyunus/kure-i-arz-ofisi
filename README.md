@@ -383,6 +383,49 @@ python -m kure_i_arz.cli web --port 8080
 ```
 *(Tarayıcınız otomatik olarak açılacaktır. İsterseniz `--no-browser` bayrağı ile tarayıcı açılışını kapatabilirsiniz.)*
 
+### 7. Arketip Seçimi ve Özel Strateji
+Kısa adlar: `atalet`, `hirs`, `itidal`, `karun` (`istifci`), `infak` (`sukr`).
+```bash
+python -m kure_i_arz.cli run --archetypes atalet,itidal,infak
+python -m kure_i_arz.cli run --archetypes itidal,ozel:calisma_istegi=0.6,tevekkul_derecesi=0.9
+```
+Özel stratejide belirtilmeyen parametreler itidal değerlerini alır. Beş parametre de
+`[0, 1]` aralığındadır: `calisma_istegi`, `tevekkul_derecesi`, `esbab_bagliligi`,
+`kaygi_egilimi`, `infak_orani`. Parametrik davranışta az çalışma atalet, aşırı çalışma
+tükenmişlik getirir; tevekkül kaygıyı azaltır, infak paylaşımı artırır. Eski presetler değişmez.
+
+### 8. Monte Carlo ve Duyarlılık Analizi
+```bash
+python -m kure_i_arz.cli montecarlo --runs 100 --steps 40 --seed 1
+python -m kure_i_arz.cli montecarlo --runs 5 --archetypes itidal,ozel:calisma_istegi=0.3 --json
+python -m kure_i_arz.cli sweep --param calisma_istegi --values 0:1:0.1 --steps 40
+python -m kure_i_arz.cli sweep --param tevekkul_derecesi --values 0,0.25,0.5,0.75,1 --base itidal --json
+```
+Monte Carlo tohumları `seed + tekrar indeksi` ile türetilir (varsayılan taban 42).
+Sonuçlar her ajan için varoluş skoru, canlılık, huzur, serbest enerji ve kesbin
+ortalama, örneklem standart sapması, min/maks ve normal yaklaşımla %95 ortalama güven
+aralığını içerir; tek tekrarda sapma sıfır kabul edilir. Sweep her değeri ayrı dünyada
+aynı tohumla parametrik davranış üzerinden sınar; eşitlikte ilk optimum seçilir.
+
+### 9. JSON Deney Dosyası ve Markdown Raporu
+```bash
+python -m kure_i_arz.cli run --config examples/deney.json
+python -m kure_i_arz.cli montecarlo --config examples/deney.json --runs 10 --json
+python -m kure_i_arz.cli report --config examples/deney.json --steps 80 --output rapor.md
+python -m kure_i_arz.cli report --steps 40 --seed 7
+```
+JSON dosyasında tüm alanlar isteğe bağlıdır: `steps` (pozitif tam sayı), `seed`
+(tam sayı), `baslangic_tarla` (negatif olmayan sayı), `comertlik` (pozitif sayı),
+`archetypes` (boş olmayan liste). Liste elemanları kısa ad, `{"ad":"Salih","tip":"itidal"}`
+veya `{"ad":"Deneyci","calisma_istegi":0.6}` olabilir. `tip` ve özel parametreler
+aynı nesnede birleştirilmez; ajan adları ve JSON alanları benzersiz olmalıdır.
+Açık CLI bayrakları dosyayı geçersiz kılar (`--steps`, `--seed`, `--archetypes`,
+`--baslangic-tarla`, `--comertlik`). Run/report varsayılan tarlası 1200, Monte Carlo
+tarlası 2000; cömertlik 1'dir. Dosya olmadan run/report üç, Monte Carlo beş preset kullanır.
+Rapor stdout'a veya `--output` dosyasına parametreler, sıralı son durum tablosu,
+Kesb/Halk, bereket/Gini/israf ve ajan başına canlılık/huzur zaman izlerini yazar.
+Unicode izler sabit 0–100 ölçeğinde en çok 60 karakterdir.
+
 ---
 
 ## 🌐 Etkileşimli Görsel Web Paneli (Canvas Engine)
@@ -431,6 +474,8 @@ kure-i-arz-ofisi/
 │   │   ├── __init__.py
 │   │   ├── engine.py                 # Zaman adımı orkestrasyon motoru & olay kaydedici
 │   │   ├── metrics.py                # Atalet entropisi, Sekine, Gini, Bereket, İsraf metrikleri
+│   │   ├── analysis.py               # Monte Carlo, güven aralığı, parametrik tarama
+│   │   ├── report.py                 # Markdown deney raporu ve Unicode zaman izleri
 │   │   └── active_inference.py       # Karl Friston Varyasyonel Serbest Enerji hesaplayıcısı
 │   ├── scenarios/                    # Felsefi ve Bilimsel Laboratuvar Deneyleri
 │   │   ├── __init__.py
@@ -439,7 +484,9 @@ kure-i-arz-ofisi/
 │   │   ├── uc_yol_mukayesesi.py      # Deney 3: Üç felsefi yol turnuvası
 │   │   ├── infak_ve_bereket.py       # Deney 4: İnfak ve bereket vs. İstifçilik ve israf
 │   │   └── aktif_inference_analizi.py# Deney 5: Bilişsel sibernetik & Markov blanket deneyi
+│   ├── config.py                     # JSON deney yapılandırması ve doğrulama
 │   └── cli.py                        # Komut Satırı Arayüzü (CLI & Web Sunucusu)
+├── examples/deney.json               # Yapılandırılmış deney örneği
 ├── web/                              # Etkileşimli Görsel Web Arayüzü
 │   ├── index.html                    # Tailwind CSS, cam paneller ve modern dashboard
 │   ├── app.js                        # HTML5 Canvas parçacık motoru, animasyonlar & telemetri
@@ -450,6 +497,8 @@ kure-i-arz-ofisi/
 │   ├── test_scenarios.py             # 5 felsefi senaryonun entegrasyon testleri
 │   ├── test_invariants.py            # Uzun koşu sınır/korunum invariantları (5 arketip)
 │   ├── test_engine_export.py         # Tohum determinizmi, JSON/CSV dışa aktarım, doğrulama
+│   ├── test_analysis.py              # İstatistik, parametrik duyarlılık ve preset regresyonu
+│   ├── test_config_report.py         # JSON doğrulama, öncelik ve Markdown raporu
 │   └── test_cli.py                   # CLI komutları, takma adlar ve argüman doğrulama
 ├── .github/workflows/tests.yml       # CI: Linux + Windows, Python 3.9–3.13
 ├── CHANGELOG.md                      # Sürüm notları
@@ -464,7 +513,7 @@ kure-i-arz-ofisi/
 
 ## 🔬 Testler ve Kalite Kontrol
 
-Proje, yüksek kod kalitesi ve felsefi tutarlılık için **58 birim, entegrasyon ve invariant testi** ile korunmaktadır. Her push ve pull request'te GitHub Actions, testleri Linux ve Windows üzerinde Python 3.9–3.13 ile çalıştırır.
+Proje, yüksek kod kalitesi ve felsefi tutarlılık için **163 birim, entegrasyon ve invariant testi** ile korunmaktadır. Her push ve pull request'te GitHub Actions, testleri Linux ve Windows üzerinde Python 3.9–3.13 ile çalıştırır.
 
 ```bash
 pip install -e ".[dev]"
@@ -480,6 +529,8 @@ python -m pytest -v
 | `tests/test_invariants.py` | 400 adımlık koşularda tüm durumların [0, 100] aralığında kalması, stokların negatif olmaması, serbest enerjinin sınırlı kalması, Kesb/Halk monotonluğu |
 | `tests/test_engine_export.py` | Tohum ile tekrarlanabilirlik, JSON geçmişi, CSV şeması, geçersiz parametre doğrulaması |
 | `tests/test_cli.py` | `run`, `scenario` (tüm takma adlar), `benchmark`, `export`, `--version` ve hatalı argümanlar |
+| `tests/test_analysis.py` | Monte Carlo, istatistik matematiği, parametrik taramalar ve preset geçmişi |
+| `tests/test_config_report.py` | JSON yapılandırma, CLI önceliği, örnek deney ve Markdown raporu |
 
 ---
 
