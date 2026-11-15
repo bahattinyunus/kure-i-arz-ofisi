@@ -22,7 +22,14 @@ from enum import Enum
 from dataclasses import dataclass
 
 
+STRATEJI_PARAMETRELERI = (
+    "calisma_istegi", "tevekkul_derecesi", "esbab_bagliligi",
+    "kaygi_egilimi", "infak_orani",
+)
+
+
 class StratejiTipi(Enum):
+    PARAMETRIK = "parametrik"
     ATALET_CEBRIYE = "atalet_cebriye"
     HIRS_MUTEZILE = "hirs_mutezile"
     ITIDAL_SAY_VE_TEVEKKUL = "itidal_say_ve_tevekkul"
@@ -40,6 +47,21 @@ class FelsefiStrateji:
     esbab_bagliligi: float     # [0.0 - 1.0] Sebepleri kutsama derecesi
     kaygi_egilimi: float       # [0.0 - 1.0] Varoluşsal endişe katsayısı
     infak_orani: float = 0.0   # [0.0 - 1.0] Paylaşma ve diğerkamlık katsayısı
+
+    def __post_init__(self):
+        for parametre in STRATEJI_PARAMETRELERI:
+            deger = getattr(self, parametre)
+            if not isinstance(deger, (int, float)) or not 0.0 <= deger <= 1.0:
+                raise ValueError(f"{parametre} [0, 1] aralığında olmalıdır: {deger!r}")
+
+    @classmethod
+    def ozel(cls, calisma_istegi: float, tevekkul_derecesi: float,
+             esbab_bagliligi: float, kaygi_egilimi: float,
+             infak_orani: float) -> "FelsefiStrateji":
+        """Beş parametreyle sürekli değişen bir davranış oluşturur."""
+        return cls(StratejiTipi.PARAMETRIK, "Özel strateji", "Özel parametreler",
+                   calisma_istegi, tevekkul_derecesi, esbab_bagliligi,
+                   kaygi_egilimi, infak_orani)
 
     @classmethod
     def atalet_cebriye(cls) -> "FelsefiStrateji":
@@ -105,3 +127,23 @@ class FelsefiStrateji:
             kaygi_egilimi=0.02,
             infak_orani=0.40,
         )
+
+
+ARKETIPLER = {
+    "atalet": FelsefiStrateji.atalet_cebriye,
+    "hirs": FelsefiStrateji.hirs_mutezile,
+    "itidal": FelsefiStrateji.itidal,
+    "karun": FelsefiStrateji.istifci_karun,
+    "infak": FelsefiStrateji.infak_ve_sukr,
+}
+ARKETIP_TAKMA_ADLARI = {"istifci": "karun", "sukr": "infak"}
+
+
+def arketip_getir(ad: str) -> FelsefiStrateji:
+    """Kısa adından bağımsız bir strateji örneği üretir."""
+    anahtar = ad.strip().lower()
+    anahtar = ARKETIP_TAKMA_ADLARI.get(anahtar, anahtar)
+    if anahtar not in ARKETIPLER:
+        adlar = ", ".join(list(ARKETIPLER) + list(ARKETIP_TAKMA_ADLARI))
+        raise ValueError(f"Bilinmeyen arketip: {ad!r}. Geçerli adlar: {adlar}")
+    return ARKETIPLER[anahtar]()

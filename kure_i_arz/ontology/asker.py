@@ -62,7 +62,9 @@ class AskerAgent:
         Simülasyonun bir zaman diliminde askerin eylemini ve psikolojik dönüşümünü işletir.
         """
         # 1. Stratejiye göre eyleme karar ver
-        if self.strateji.tip == StratejiTipi.ATALET_CEBRIYE:
+        if self.strateji.tip == StratejiTipi.PARAMETRIK:
+            return self._eylem_parametrik(ofis, degirmen_verimi, toprak_kalitesi)
+        elif self.strateji.tip == StratejiTipi.ATALET_CEBRIYE:
             return self._eylem_atalet(ofis)
         elif self.strateji.tip == StratejiTipi.HIRS_MUTEZILE:
             return self._eylem_hirs(ofis, degirmen_verimi, toprak_kalitesi)
@@ -72,6 +74,64 @@ class AskerAgent:
             return self._eylem_infak(ofis, degirmen_verimi, toprak_kalitesi)
         else:
             return self._eylem_itidal(ofis, degirmen_verimi, toprak_kalitesi)
+
+    def _eylem_parametrik(self, ofis: KureIArzOfisi, degirmen_verimi: float,
+                          toprak_kalitesi: float) -> str:
+        """Emek, tevekkül ve paylaşımın sürekli dengesiyle vazife yürütür."""
+        s = self.strateji
+        d = self.durum
+        w = s.calisma_istegi
+        guven = s.tevekkul_derecesi
+        endise = s.esbab_bagliligi * (1.0 - guven) * s.kaygi_egilimi
+        yorgunluk = 100.0 * max(0.0, w - 0.85) * (1.0 - 0.6 * guven)
+        kesb = 0.0
+        if w == 0:
+            self.guncel_asama = GorevAsamasi.BEKLEMEDE
+        elif ofis.lojistik.tarla_rezervi < 50.0:
+            self.guncel_asama = GorevAsamasi.TOHUM_EKME
+            ofis.tarlaya_tohum_ek(5.0 * w, 70.0 * w * toprak_kalitesi)
+            kesb = 5.0 * w
+        elif ofis.lojistik.ambar_ham < 30.0 and ofis.lojistik.tarla_rezervi > 0:
+            self.guncel_asama = GorevAsamasi.TOPLAMA
+            ofis.ambara_tasi(ofis.erzak_topla(12.0 * w))
+            kesb = 8.0 * w
+        elif ofis.lojistik.degirmen_haznesi < 25.0 and ofis.lojistik.ambar_ham > 0:
+            self.guncel_asama = GorevAsamasi.TEMIZLEME
+            ofis.temizle_ve_ayikla(10.0 * w)
+            kesb = 6.0 * w
+        elif ofis.lojistik.un_ambari < 20.0 and ofis.lojistik.degirmen_haznesi > 0:
+            self.guncel_asama = GorevAsamasi.OGUTME
+            ofis.degirmende_ogut(degirmen_verimi, 8.0 * w)
+            kesb = 7.0 * w
+        else:
+            self.guncel_asama = GorevAsamasi.PISIRME
+            ofis.firinda_pisir(7.0 * w)
+            kesb = 8.0 * w
+        d.toplam_kesb += kesb
+
+        yenilen = ofis.sofradan_tuket(1.0)
+        if yenilen <= 0:
+            yenilen = ofis.infak_havuzundan_tuket(1.0)
+        d.tuketilen_ekmek += yenilen
+        infak = ofis.infak_et(ofis.lojistik.sofra_ekmek * s.infak_orani)
+        d.infak_edilen_ekmek += infak
+        paylasim = infak / (1.0 + infak)
+        istif = s.esbab_bagliligi * (1.0 - guven) * (1.0 - s.infak_orani)
+        ziyan = ofis.entropik_bozulma_adimi(curume_orani=0.03 * istif)
+
+        d.atalet_azabi += 8.0 * (1.0 - w) ** 3 - 2.0 * w
+        d.mesguliyet_nesesi += 5.0 * w - 6.0 * (1.0 - w) ** 2 - yorgunluk
+        d.kaygi_seviyesi += 5.0 * endise + 1.5 * (1.0 - w) ** 2 - 0.5 * guven
+        d.canlilik += (0.8 * yenilen + 0.5 * w + 0.8 * paylasim
+                       - 2.0 * (1.0 - w) ** 2 - yorgunluk - 0.5 * endise)
+        for alan in ("atalet_azabi", "mesguliyet_nesesi", "kaygi_seviyesi", "canlilik"):
+            setattr(d, alan, min(100.0, max(0.0, getattr(d, alan))))
+        d.huzur_skoru = min(100.0, max(0.0,
+            15.0 + 0.25 * d.canlilik + 0.35 * d.mesguliyet_nesesi
+            + 15.0 * guven + 10.0 * paylasim - 0.5 * d.kaygi_seviyesi
+            - 0.4 * d.atalet_azabi - 15.0 * endise - 0.05 * ziyan))
+        self.son_eylem_notu = f"{kesb:.1f} kesb, {yenilen:.1f} tüketim, {infak:.1f} infak."
+        return self.son_eylem_notu
 
     def _eylem_atalet(self, ofis: KureIArzOfisi) -> str:
         """
