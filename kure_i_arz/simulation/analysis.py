@@ -40,7 +40,8 @@ def istatistik_ozeti(degerler: List[float]) -> dict:
 
 
 def monte_carlo(stratejiler: List[FelsefiStrateji], tekrar: int = 100,
-                adim_sayisi: int = 40, tohum: int = 42) -> List[dict]:
+                adim_sayisi: int = 40, tohum: int = 42,
+                baslangic_tarla: float = 2000.0, comertlik: float = 1.0) -> List[dict]:
     """Her tekrarda aynı topluluğu tohum + tekrar indeksi ile çalıştırır."""
     if not stratejiler:
         raise ValueError("En az bir strateji gereklidir.")
@@ -51,8 +52,8 @@ def monte_carlo(stratejiler: List[FelsefiStrateji], tekrar: int = 100,
     gozlemler = [[] for _ in stratejiler]
     for indeks in range(tekrar):
         askerler = [AskerAgent(str(i), replace(s)) for i, s in enumerate(stratejiler)]
-        motor = KureSimulasyonMotoru(askerler=askerler, baslangic_tarla=2000.0,
-                                    tohum=tohum + indeks)
+        motor = KureSimulasyonMotoru(askerler=askerler, baslangic_tarla=baslangic_tarla,
+                                    cömertlik=comertlik, tohum=tohum + indeks)
         motor.calistir(adim_sayisi)
         for i, asker in enumerate(askerler):
             gozlemler[i].append(son_metrikler(motor, asker))

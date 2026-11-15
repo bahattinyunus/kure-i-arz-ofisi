@@ -14,6 +14,7 @@ import argparse
 import functools
 import json
 from decimal import Decimal, InvalidOperation
+import math
 import os
 import sys
 import webbrowser
@@ -22,6 +23,7 @@ import threading
 from typing import List, Optional
 
 from . import __version__
+from .config import deney_yukle
 
 from .simulation.engine import KureSimulasyonMotoru
 from .scenarios.atalet_vs_say import senaryo_atalet_vs_say
@@ -32,6 +34,7 @@ from .scenarios.aktif_inference_analizi import senaryo_aktif_inference
 from .ontology.asker import AskerAgent
 from .ontology.archetypes import FelsefiStrateji, ARKETIPLER, STRATEJI_PARAMETRELERI, arketip_getir
 from .simulation.analysis import monte_carlo, parametre_taramasi, son_metrikler
+from .simulation.report import markdown_rapor
 
 
 BANNER = r"""
@@ -82,13 +85,18 @@ def port_numarasi(deger: str) -> int:
     return sayi
 
 
+def deney_motoru(args):
+    askerler = None
+    if args.archetypes is not None:
+        askerler = [AskerAgent(s.ad, s) for s in args.archetypes]
+    return KureSimulasyonMotoru(askerler=askerler, tohum=args.seed,
+                               baslangic_tarla=args.baslangic_tarla, cömertlik=args.comertlik)
+
+
 def cmd_run(args):
     print(BANNER)
     adim_sayisi = args.steps
-    askerler = None
-    if args.archetypes is not None:
-        askerler = [AskerAgent(str(i) + ". " + s.ad, s) for i, s in enumerate(args.archetypes, 1)]
-    motor = KureSimulasyonMotoru(askerler=askerler, tohum=args.seed)
+    motor = deney_motoru(args)
     print(f">> Simülasyon başlatılıyor ({adim_sayisi} adım)...")
     
     for i in range(1, adim_sayisi + 1):
@@ -228,7 +236,8 @@ def tek_arketip(deger):
 
 def cmd_montecarlo(args):
     stratejiler = args.archetypes or [uret() for uret in ARKETIPLER.values()]
-    sonuc = monte_carlo(stratejiler, args.runs, args.steps, args.seed)
+    sonuc = monte_carlo(stratejiler, args.runs, args.steps, args.seed,
+                       args.baslangic_tarla, args.comertlik)
     sonuc.sort(key=lambda s: s["metrikler"]["varolus_skoru"]["mean"], reverse=True)
     if args.json:
         print(json.dumps(sonuc, ensure_ascii=False, indent=2))
@@ -251,6 +260,34 @@ def cmd_sweep(args):
         cubuk = "#" * int(skor / 2.5)
         isaret = " * optimum" if satir["deger"] == sonuc["optimum"] else ""
         print(f"{satir['deger']:<22g} | {skor:13.2f} | {cubuk}{isaret}")
+
+
+def cmd_report(args):
+    motor = deney_motoru(args)
+    motor.calistir(args.steps)
+    rapor = markdown_rapor(motor, args.baslangic_tarla, args.comertlik)
+    if args.output == "-":
+        sys.stdout.write(rapor)
+    else:
+        with open(args.output, "w", encoding="utf-8") as dosya:
+            dosya.write(rapor)
+
+
+def negatif_olmayan_sayi(deger):
+    try:
+        sayi = float(deger)
+        if not math.isfinite(sayi) or sayi < 0:
+            raise ValueError
+        return sayi
+    except ValueError:
+        raise argparse.ArgumentTypeError("Sonlu, negatif olmayan sayı bekleniyor.")
+
+
+def pozitif_sayi(deger):
+    sayi = negatif_olmayan_sayi(deger)
+    if sayi == 0:
+        raise argparse.ArgumentTypeError("Pozitif sayı bekleniyor.")
+    return sayi
 
 
 def cmd_export(args):
@@ -349,6 +386,18 @@ def parser_olustur() -> argparse.ArgumentParser:
         p_analiz.add_argument("--seed", type=int, default=42)
         p_analiz.add_argument("--json", action="store_true")
 
+    p_report = subparsers.add_parser("report", help="Markdown deney raporu üret")
+    p_report.add_argument("--steps", type=pozitif_tamsayi)
+    p_report.add_argument("--seed", type=int)
+    p_report.add_argument("--archetypes", type=arketip_listesi)
+    p_report.add_argument("--output", default="-", help="Rapor dosyası (varsayılan: stdout)")
+    for p_deney in (p_run, p_mc, p_report):
+        p_deney.add_argument("--config", help="JSON deney yapılandırması")
+        p_deney.add_argument("--baslangic-tarla", dest="baslangic_tarla", type=negatif_olmayan_sayi)
+        p_deney.add_argument("--comertlik", type=pozitif_sayi)
+        for alan in ("steps", "seed", "archetypes", "baslangic_tarla", "comertlik"):
+            p_deney.set_defaults(**{alan: None})
+
     p_exp = subparsers.add_parser("export", help="Simülasyon verisini JSON veya CSV olarak dışa aktar")
     p_exp.add_argument("--steps", type=pozitif_tamsayi, default=40, help="Adım sayısı")
     p_exp.add_argument("--format", choices=["json", "csv"], default="json", help="Çıktı biçimi (Varsayılan: json)")
@@ -367,6 +416,7 @@ def parser_olustur() -> argparse.ArgumentParser:
 
 
 KOMUTLAR = {
+    "report": cmd_report,
     "montecarlo": cmd_montecarlo,
     "sweep": cmd_sweep,
     "run": cmd_run,
@@ -385,10 +435,27 @@ def main(argv: Optional[List[str]] = None) -> int:
             except (ValueError, OSError):
                 pass
 
-    args = parser_olustur().parse_args(argv)
+    parser = parser_olustur()
+    args = parser.parse_args(argv)
     if args.command is None:
-        args = argparse.Namespace(command="run", steps=40, seed=None, archetypes=None)
-    sonuc = KOMUTLAR[args.command](args)
+        args = argparse.Namespace(command="run")
+    try:
+        if args.command in ("run", "montecarlo", "report"):
+            mc = args.command == "montecarlo"
+            veri = {"steps": 40, "seed": 42 if mc else None,
+                    "baslangic_tarla": 2000.0 if mc else 1200.0,
+                    "comertlik": 1.0, "archetypes": None}
+            if getattr(args, "config", None):
+                veri.update(deney_yukle(args.config))
+            veri.update({k: v for k, v in vars(args).items() if v is not None})
+            args = argparse.Namespace(**veri)
+            if args.archetypes is not None:
+                adlar = [s.ad for s in args.archetypes]
+                if len(adlar) != len(set(adlar)):
+                    raise ValueError("Arketip adları benzersiz olmalıdır.")
+        sonuc = KOMUTLAR[args.command](args)
+    except (ValueError, OSError) as hata:
+        parser.error(str(hata))
     return sonuc if isinstance(sonuc, int) else 0
 
 

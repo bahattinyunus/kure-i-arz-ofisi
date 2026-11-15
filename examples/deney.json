@@ -1,0 +1,11 @@
+{
+  "steps": 40,
+  "seed": 7,
+  "baslangic_tarla": 1600,
+  "comertlik": 1.1,
+  "archetypes": [
+    "atalet",
+    {"ad": "Salih", "tip": "itidal"},
+    {"ad": "Deneyci", "calisma_istegi": 0.6, "infak_orani": 0.25}
+  ]
+}
