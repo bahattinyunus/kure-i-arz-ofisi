@@ -12,6 +12,8 @@ Kullanım:
 
 import argparse
 import functools
+import json
+from decimal import Decimal, InvalidOperation
 import os
 import sys
 import webbrowser
@@ -28,8 +30,8 @@ from .scenarios.uc_yol_mukayesesi import senaryo_uc_yol_mukayesesi
 from .scenarios.infak_ve_bereket import senaryo_infak_ve_bereket
 from .scenarios.aktif_inference_analizi import senaryo_aktif_inference
 from .ontology.asker import AskerAgent
-from .ontology.archetypes import FelsefiStrateji
-from .simulation.metrics import OntolojikMetrikler
+from .ontology.archetypes import FelsefiStrateji, ARKETIPLER, STRATEJI_PARAMETRELERI, arketip_getir
+from .simulation.analysis import monte_carlo, parametre_taramasi, son_metrikler
 
 
 BANNER = r"""
@@ -83,7 +85,10 @@ def port_numarasi(deger: str) -> int:
 def cmd_run(args):
     print(BANNER)
     adim_sayisi = args.steps
-    motor = KureSimulasyonMotoru(tohum=args.seed)
+    askerler = None
+    if args.archetypes is not None:
+        askerler = [AskerAgent(str(i) + ". " + s.ad, s) for i, s in enumerate(args.archetypes, 1)]
+    motor = KureSimulasyonMotoru(askerler=askerler, tohum=args.seed)
     print(f">> Simülasyon başlatılıyor ({adim_sayisi} adım)...")
     
     for i in range(1, adim_sayisi + 1):
@@ -139,8 +144,9 @@ def cmd_benchmark(args):
     
     skor_tablosu = []
     for a in motor.askerler:
-        fe = motor.aktif_inference_modelleri[a.ad].durum.variational_free_energy
-        v_skor = OntolojikMetrikler.varolus_kalite_skoru(a.durum.canlilik, a.durum.huzur_skoru, fe, a.durum.atalet_azabi)
+        metrikler = son_metrikler(motor, a)
+        fe = metrikler["serbest_enerji"]
+        v_skor = metrikler["varolus_skoru"]
         skor_tablosu.append((a, fe, v_skor))
 
     # Varoluş skoruna göre sırala
@@ -160,6 +166,91 @@ def cmd_benchmark(args):
     print("Kazanan / En Yüksek Varoluşsal Denge:")
     print(f"[*] {skor_tablosu[0][0].ad} (Skor: {skor_tablosu[0][2]})")
     print("-" * 95)
+
+
+def arketip_listesi(deger):
+    try:
+        sonuc = []
+        ozel = None
+        for parca in deger.split(","):
+            parca = parca.strip()
+            if parca.startswith("ozel:"):
+                ozel = {}
+                sonuc.append(ozel)
+                parca = parca[5:]
+            elif "=" not in parca:
+                sonuc.append(arketip_getir(parca))
+                ozel = None
+                continue
+            if ozel is None or "=" not in parca:
+                raise ValueError("Özel strateji için ozel:parametre=değer bekleniyordu.")
+            ad, sayi = parca.split("=", 1)
+            ad = ad.strip()
+            if ad not in STRATEJI_PARAMETRELERI or ad in ozel:
+                raise ValueError(f"Geçersiz veya yinelenen parametre: {ad!r}")
+            ozel[ad] = float(sayi)
+        varsayilan = FelsefiStrateji.itidal()
+        return [FelsefiStrateji.ozel(**{
+            p: s.get(p, getattr(varsayilan, p)) for p in STRATEJI_PARAMETRELERI
+        }) if isinstance(s, dict) else s for s in sonuc]
+    except ValueError as hata:
+        raise argparse.ArgumentTypeError(str(hata))
+
+
+def tarama_degerleri(deger):
+    try:
+        if ":" in deger:
+            bas, son, adim = [Decimal(s) for s in deger.split(":")]
+            if not all(d.is_finite() for d in (bas, son, adim)):
+                raise ValueError
+            if adim == 0 or (son - bas) * adim < 0:
+                raise ValueError
+            adet = int((son - bas) / adim) + 1
+            if adet > 10001:
+                raise ValueError
+            degerler = [float(bas + i * adim) for i in range(adet)]
+        else:
+            degerler = [float(s) for s in deger.split(",")]
+        if not degerler or any(not 0 <= d <= 1 for d in degerler):
+            raise ValueError
+        return degerler
+    except (ValueError, InvalidOperation, OverflowError):
+        raise argparse.ArgumentTypeError(
+            "Değerler [0, 1] aralığında virgüllü liste veya başlangıç:bitiş:adım olmalıdır.")
+
+
+def tek_arketip(deger):
+    try:
+        return arketip_getir(deger)
+    except ValueError as hata:
+        raise argparse.ArgumentTypeError(str(hata))
+
+
+def cmd_montecarlo(args):
+    stratejiler = args.archetypes or [uret() for uret in ARKETIPLER.values()]
+    sonuc = monte_carlo(stratejiler, args.runs, args.steps, args.seed)
+    sonuc.sort(key=lambda s: s["metrikler"]["varolus_skoru"]["mean"], reverse=True)
+    if args.json:
+        print(json.dumps(sonuc, ensure_ascii=False, indent=2))
+        return
+    print(f"{'Arketip':<26} | Ortalama | Std     | Min     | Max     | %95 Güven Aralığı")
+    for satir in sonuc:
+        s = satir["metrikler"]["varolus_skoru"]
+        print(f"{satir['arketip']:<26} | {s['mean']:8.2f} | {s['std']:7.2f} | "
+              f"{s['min']:7.2f} | {s['max']:7.2f} | [{s['ci95'][0]:.2f}, {s['ci95'][1]:.2f}]")
+
+
+def cmd_sweep(args):
+    sonuc = parametre_taramasi(args.base, args.param, args.values, args.steps, args.seed)
+    if args.json:
+        print(json.dumps(sonuc, ensure_ascii=False, indent=2))
+        return
+    print(f"{args.param:<22} | Varoluş Skoru | Duyarlılık")
+    for satir in sonuc["sonuclar"]:
+        skor = satir["metrikler"]["varolus_skoru"]
+        cubuk = "#" * int(skor / 2.5)
+        isaret = " * optimum" if satir["deger"] == sonuc["optimum"] else ""
+        print(f"{satir['deger']:<22g} | {skor:13.2f} | {cubuk}{isaret}")
 
 
 def cmd_export(args):
@@ -245,6 +336,19 @@ def parser_olustur() -> argparse.ArgumentParser:
     p_bench.add_argument("--steps", type=pozitif_tamsayi, default=50, help="Turnuva adım sayısı (Varsayılan: 50)")
     seed_ekle(p_bench)
 
+    p_run.add_argument("--archetypes", type=arketip_listesi, default=None, help="Virgülle ayrılmış arketip adları")
+    p_mc = subparsers.add_parser("montecarlo", help="Çoklu tohum istatistik analizi")
+    p_mc.add_argument("--runs", type=pozitif_tamsayi, default=100)
+    p_mc.add_argument("--archetypes", type=arketip_listesi, default=None)
+    p_sw = subparsers.add_parser("sweep", help="Tek parametre duyarlılık analizi")
+    p_sw.add_argument("--param", choices=STRATEJI_PARAMETRELERI, required=True)
+    p_sw.add_argument("--values", type=tarama_degerleri, required=True)
+    p_sw.add_argument("--base", type=tek_arketip, default="itidal")
+    for p_analiz in (p_mc, p_sw):
+        p_analiz.add_argument("--steps", type=pozitif_tamsayi, default=40)
+        p_analiz.add_argument("--seed", type=int, default=42)
+        p_analiz.add_argument("--json", action="store_true")
+
     p_exp = subparsers.add_parser("export", help="Simülasyon verisini JSON veya CSV olarak dışa aktar")
     p_exp.add_argument("--steps", type=pozitif_tamsayi, default=40, help="Adım sayısı")
     p_exp.add_argument("--format", choices=["json", "csv"], default="json", help="Çıktı biçimi (Varsayılan: json)")
@@ -263,6 +367,8 @@ def parser_olustur() -> argparse.ArgumentParser:
 
 
 KOMUTLAR = {
+    "montecarlo": cmd_montecarlo,
+    "sweep": cmd_sweep,
     "run": cmd_run,
     "scenario": cmd_scenario,
     "benchmark": cmd_benchmark,
@@ -281,7 +387,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     args = parser_olustur().parse_args(argv)
     if args.command is None:
-        args = argparse.Namespace(command="run", steps=40, seed=None)
+        args = argparse.Namespace(command="run", steps=40, seed=None, archetypes=None)
     sonuc = KOMUTLAR[args.command](args)
     return sonuc if isinstance(sonuc, int) else 0
 
