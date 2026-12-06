@@ -568,3 +568,7 @@ Bu proje **MIT Lisansı** altında özgürce sunulmuştur. Kodları inceleyebili
 
 > *"Çalışmak, Hakk'ın takdirine karşı durmak değil; o takdirin bereket kilidini çeviren anahtardır."*  
 > — **Mevlânâ Celâleddîn-i Rûmî**
+
+<p align="center">
+  <sub>Design by <strong>Arat Dynamics</strong></sub>
+</p>
